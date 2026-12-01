@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Checklist Colaborativo en Tiempo Real (Supabase)</title>
 <style>
-  :root {
+:root {
     --primary: #2563eb;
     --primary-dark: #1e40af;
     --bg: #f8fafc;
@@ -828,10 +828,199 @@
     tbody td input, tbody td select, .notes-section textarea, .sign-box input { border: none; background: transparent; color: #000; }
     tbody tr:hover { background: transparent; }
   }
+
+  [hidden] { display: none !important; }
+
+  .auth-screen {
+    min-height: calc(100vh - 4rem);
+    display: grid;
+    place-items: center;
+  }
+
+  .auth-card {
+    width: min(100%, 420px);
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .auth-card h1 { margin-bottom: 0.4rem; }
+  .auth-card > p, .sidebar-hint { color: var(--muted); }
+  .auth-card form, .resource-form { display: grid; gap: 0.7rem; margin-top: 1.25rem; }
+  .auth-card label, .resource-form label, .sidebar-panel > label { font-weight: 600; }
+  .auth-card input, .resource-form input, .sidebar-panel select {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font: inherit;
+  }
+  .auth-submit { justify-content: center; margin-top: 0.5rem; }
+  .auth-toggle { border: 0; background: none; color: var(--primary); cursor: pointer; font: inherit; }
+  .auth-message { color: var(--danger); font-size: 0.9rem; }
+  .logout-button {
+    max-width: 220px;
+    border: 0;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .logout-button span { max-width: 135px; display: inline-block; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
+
+  .task-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .task-filter label { font-weight: 600; }
+  .task-filter select {
+    max-width: 200px;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font: inherit;
+  }
+  #filtro-indicador { color: var(--muted); font-size: 0.82rem; }
+  .temporal-form { flex-wrap: wrap; }
+  .temporal-form input { flex: 1 1 180px; min-width: 0; }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.5);
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 1001;
+    width: min(440px, 92vw);
+    height: 100dvh;
+    padding: 1.25rem;
+    overflow-y: auto;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.18);
+    transform: translateX(105%);
+    transition: transform 0.25s ease;
+  }
+  .sidebar.is-open { transform: translateX(0); }
+  .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .sidebar-close { width: 40px; height: 40px; border: 0; border-radius: 8px; background: var(--bg); color: var(--text); font-size: 1.2rem; cursor: pointer; }
+  .sidebar-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; border-bottom: 1px solid var(--border); }
+  .sidebar-tabs button { padding: 0.7rem 0.4rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+  .sidebar-tabs button.active { border-bottom-color: var(--primary); color: var(--primary); }
+  .sidebar-panel { padding-top: 1.25rem; }
+  .sidebar-panel h3 { margin-bottom: 0.8rem; }
+  .sidebar-count { margin: 1.2rem 0 0.5rem; color: var(--muted); font-size: 0.85rem; }
+  .sidebar-empty { padding: 1rem 0; color: var(--muted); }
+  .resource-list { display: grid; gap: 0.5rem; }
+  .resource-item { display: flex; align-items: center; gap: 0.5rem; }
+  .resource-link { display: flex; flex: 1; justify-content: space-between; gap: 0.7rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; color: var(--primary); text-decoration: none; overflow-wrap: anywhere; }
+  .resource-link:hover { background: var(--accent-soft); }
+  .resource-delete { padding: 0.55rem; border: 0; border-radius: 8px; background: transparent; color: var(--danger); cursor: pointer; }
+  .cheatsheet-text { width: 100%; min-height: 48vh; margin: 0.8rem 0; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; resize: vertical; background: var(--input-bg); color: var(--text); font: inherit; }
+  .sidebar-panel select { margin: 0.5rem 0 1rem; }
+  body.sidebar-open { overflow: hidden; }
+
+  @media (max-width: 600px) {
+    .auth-screen { min-height: calc(100vh - 2rem); }
+    .auth-card { padding: 1.4rem; }
+    .sidebar { width: 100%; padding: 1rem; }
+    .logout-button { max-width: 100%; }
+    .toolbar .task-filter { width: 100%; }
+    .task-filter select { flex: 1; max-width: none; }
+  }
+
+  @media print {
+    .auth-screen, .sidebar, .sidebar-overlay, .sidebar-open-button, .logout-button { display: none !important; }
+  }
+
+  .header-user { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; font-weight: 600; }
+  .sidebar { display: flex; flex-direction: column; }
+  .sidebar-account { display: flex; align-items: center; gap: 0.7rem; padding: 0.8rem; margin-bottom: 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  .sidebar-account img, .avatar-placeholder { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; object-fit: cover; }
+  .avatar-placeholder { display: grid; place-items: center; background: var(--accent-soft); font-size: 1.2rem; }
+  .sidebar-account > div { min-width: 0; flex: 1; display: grid; }
+  .sidebar-account strong, .sidebar-account small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-account small { color: var(--muted); font-size: 0.76rem; }
+  .profile-shortcut { border: 0; background: transparent; padding: 0.4rem; cursor: pointer; font-size: 1.1rem; }
+  .tool-nav { display: grid; gap: 0.45rem; }
+  .tool-nav button { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); text-align: left; font: inherit; font-weight: 700; cursor: pointer; }
+  .tool-nav button:hover, .tool-nav button.active { border-color: var(--primary); background: var(--accent-soft); color: var(--primary); }
+  .tool-nav .downloads-nav-item { margin-top: 0.5rem; border-top: 2px solid var(--border); }
+  .sidebar-content { min-height: 0; flex: 1; overflow-y: auto; }
+  .sidebar-panel { padding: 1.25rem 0 1rem; }
+  .tool-form { display: grid; gap: 0.55rem; margin: 0.8rem 0 1rem; }
+  .tool-form label { font-size: 0.88rem; font-weight: 650; }
+  .tool-form input, .tool-form textarea, .tool-form select {
+    width: 100%; min-width: 0; padding: 0.65rem 0.7rem; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--input-bg); color: var(--text); font: inherit;
+  }
+  .tool-form textarea { min-height: 76px; resize: vertical; }
+  .tool-form button { justify-content: center; }
+  .two-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .two-fields > div { min-width: 0; display: grid; gap: 0.45rem; }
+  .ops-list { display: grid; gap: 0.65rem; margin-top: 1rem; }
+  .ops-card { padding: 0.8rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); overflow-wrap: anywhere; }
+  .ops-card h4 { margin-bottom: 0.25rem; }
+  .ops-card p { color: var(--muted); white-space: pre-wrap; }
+  .ops-card small { display: block; margin-top: 0.35rem; color: var(--muted); }
+  .ops-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.55rem; }
+  .ops-card-actions button, .ops-card-actions select { padding: 0.4rem 0.55rem; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .ops-card-actions .remove-operation { color: var(--danger); }
+  .sidebar-footer { flex: 0 0 auto; padding-top: 0.75rem; margin-top: auto; border-top: 1px solid var(--border); }
+  .sidebar-footer .logout-button { width: 100%; justify-content: center; }
+  .profile-preview { display: grid; place-items: center; width: 92px; height: 92px; margin: 0.7rem auto; border-radius: 50%; background: var(--accent-soft); font-size: 2rem; overflow: hidden; }
+  .profile-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-preview img[hidden] { display: none; }
+  .profile-message { min-height: 1.5em; color: var(--muted); font-size: 0.85rem; }
+  .admin-user { display: grid; gap: 0.5rem; }
+  .admin-user-header { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+  .admin-user-identity { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .admin-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--accent-soft); }
+  .user-presence { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; }
+  .user-presence::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .user-presence.online::before { background: var(--success); }
+  .permission-toggle { display: flex; gap: 0.5rem; align-items: center; font-size: 0.86rem; }
+  .permission-toggle input { width: auto; }
+  .sidebar-panel select { margin: 0; }
+
+  @media (max-width: 600px) {
+    .sidebar { width: 100%; }
+    .header-user { display: none; }
+  }
+
 </style>
 </head>
 <body>
 
+<main class="auth-screen" id="login-screen">
+  <section class="auth-card" aria-labelledby="auth-title">
+    <h1 id="auth-title">Checklist Colaborativo</h1>
+    <p>Inicia sesión para continuar</p>
+    <form id="auth-form">
+      <label for="auth-email">Correo electrónico</label>
+      <input id="auth-email" type="email" autocomplete="email" required>
+      <label for="auth-password">Contraseña</label>
+      <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required>
+      <input id="auth-mode" type="hidden" value="signin">
+      <p class="auth-message" id="auth-message" role="status" hidden></p>
+      <button class="btn btn-primary auth-submit" id="auth-submit" type="submit">Iniciar sesión</button>
+      <button class="auth-toggle" id="auth-mode-toggle" type="button">Crear cuenta</button>
+    </form>
+  </section>
+</main>
+
+<div id="app-content" hidden>
 <div class="checklist-container">
 
   <header class="checklist-header">
@@ -849,6 +1038,8 @@
         <div class="clock-countdown" id="clock-countdown">Reinicio en --:--:--</div>
       </div>
       <button class="theme-toggle" id="theme-toggle" title="Alternar modo claro/oscuro" aria-label="Alternar tema">🌙</button>
+      <button class="theme-toggle sidebar-open-button" id="btn-open-sidebar" type="button" aria-label="Abrir menú de herramientas" title="Herramientas">☰</button>
+      <span class="header-user" id="header-username">Usuario</span>
     </div>
   </header>
 
@@ -901,6 +1092,11 @@
     <button class="btn btn-outline" id="btn-desmarcar" type="button">↩️ Desmarcar todo</button>
     <button class="btn btn-outline" id="btn-imprimir" type="button">🖨️ Imprimir / PDF</button>
     <button class="btn btn-danger" id="btn-reiniciar" type="button">🔁 Reiniciar ahora</button>
+    <div class="task-filter">
+      <label for="filtro-responsable">Filtrar:</label>
+      <select id="filtro-responsable"><option value="todos">Todos</option></select>
+      <span id="filtro-indicador" aria-live="polite">Mostrando tareas de: Todos</span>
+    </div>
     <div class="toolbar-right">
       <label for="reinicio-modo">Reiniciar cada:</label>
       <select id="reinicio-modo">
@@ -920,6 +1116,7 @@
           <th>Tarea / Ítem</th>
           <th>Prioridad</th>
           <th>Responsable</th>
+          <th>Ubicación / Taquilla</th>
           <th>Fecha límite</th>
           <th>Estado</th>
           <th>Observaciones</th>
@@ -949,6 +1146,7 @@
     <div class="temporal-form">
       <input type="text" id="temp-texto" placeholder="Describe la tarea temporal..." list="lista-miembros">
       <input type="text" id="temp-asignado" placeholder="Asignar a (opcional)" list="lista-miembros">
+      <input type="text" id="temp-horario" placeholder="Horario (opcional)">
       <button class="btn btn-primary" id="btn-add-temp" type="button">➕ Agregar temporal</button>
     </div>
     <div class="temporal-list" id="temporal-list">
@@ -995,6 +1193,188 @@
 
 <datalist id="lista-miembros"></datalist>
 <div class="toast-container" id="toast-container"></div>
+</div>
+
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+<aside class="sidebar" id="sidebar" role="dialog" aria-label="Herramientas operativas" aria-modal="true" aria-hidden="true">
+  <header class="sidebar-header">
+    <h2>Menú de trabajo</h2>
+    <button class="sidebar-close" id="btn-close-sidebar" type="button" aria-label="Cerrar menú">✕</button>
+  </header>
+  <div class="sidebar-account">
+    <img id="sidebar-avatar" alt="" src="" hidden>
+    <span class="avatar-placeholder" id="sidebar-avatar-placeholder">👤</span>
+    <div><strong id="sidebar-username">Usuario</strong><small id="user-email"></small></div>
+    <button type="button" class="profile-shortcut" data-sidebar-tab="profile" aria-label="Abrir perfil">⚙️</button>
+  </div>
+  <nav class="tool-nav" aria-label="Herramientas de trabajo">
+    <button type="button" data-sidebar-tab="assignments">📚 <span>Tareas de asignatura</span></button>
+    <button type="button" data-sidebar-tab="bugs">🐞 <span>Reportar bugs</span></button>
+    <button type="button" data-sidebar-tab="schedules">🖨️ <span>Horarios</span></button>
+    <button type="button" data-sidebar-tab="lockers">🎟️ <span>Taquillas especiales</span></button>
+    <button type="button" data-sidebar-tab="limits">📊 <span>Límites y comisiones</span></button>
+    <button type="button" data-sidebar-tab="personal">✅ <span>Tareas personales</span></button>
+    <button type="button" data-sidebar-tab="admin" id="admin-nav-item" hidden>🛡️ <span>Usuarios y permisos</span></button>
+    <button type="button" data-sidebar-tab="profile">👤 <span>Mi perfil</span></button>
+    <button type="button" data-sidebar-tab="cheatsheet">📝 <span>Chuleta general</span></button>
+    <button type="button" data-sidebar-tab="filters">🔎 <span>Filtros</span></button>
+    <button type="button" data-sidebar-tab="downloads" class="downloads-nav-item">📥 <span>Recursos de descarga</span></button>
+  </nav>
+  <div class="sidebar-content">
+  <section class="sidebar-panel" data-sidebar-panel="assignments" hidden>
+    <h3>Tareas de asignatura</h3>
+    <p class="sidebar-hint">Agrega tareas y compártelas por WhatsApp.</p>
+    <div class="tool-form">
+      <label for="assignment-subject">Asignatura</label>
+      <input id="assignment-subject" type="text" maxlength="100" placeholder="Ej. Matemáticas">
+      <label for="assignment-title">Tarea</label>
+      <input id="assignment-title" type="text" maxlength="180" placeholder="Describe la tarea">
+      <label for="assignment-date">Fecha de entrega</label>
+      <input id="assignment-date" type="date">
+      <label for="assignment-details">Detalles</label>
+      <textarea id="assignment-details" maxlength="3000" placeholder="Indicaciones o materiales"></textarea>
+      <button class="btn btn-primary" id="btn-add-assignment" type="button">Agregar tarea</button>
+      <button class="btn btn-outline" id="btn-share-assignments" type="button">🟢 Compartir por WhatsApp</button>
+    </div>
+    <div class="ops-list" id="assignment-list"></div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="bugs" hidden>
+    <h3>Reportes de bugs</h3>
+    <div class="tool-form">
+      <label for="bug-title">Título del error</label>
+      <input id="bug-title" type="text" maxlength="160" placeholder="Resumen del problema">
+      <label for="bug-description">Descripción</label>
+      <textarea id="bug-description" maxlength="10000" placeholder="Pasos para reproducirlo y resultado esperado"></textarea>
+      <button class="btn btn-primary" id="btn-add-bug" type="button">Enviar reporte</button>
+    </div>
+    <div class="ops-list" id="bug-list"></div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="schedules" hidden>
+    <h3>Horarios</h3>
+    <p class="sidebar-hint" id="schedule-permission-note">Solo usuarios autorizados pueden cambiar horarios.</p>
+    <div class="tool-form">
+      <label for="schedule-title">Actividad / impresora</label>
+      <input id="schedule-title" type="text" maxlength="120" placeholder="Nombre">
+      <label for="schedule-date">Fecha</label>
+      <input id="schedule-date" type="date">
+      <div class="two-fields">
+        <div><label for="schedule-start">Desde</label><input id="schedule-start" type="time"></div>
+        <div><label for="schedule-end">Hasta</label><input id="schedule-end" type="time"></div>
+      </div>
+      <label for="schedule-details">Notas</label>
+      <textarea id="schedule-details" maxlength="2000" placeholder="Detalles del horario"></textarea>
+      <button class="btn btn-primary" id="btn-add-schedule" type="button">Guardar horario</button>
+    </div>
+    <div class="ops-list" id="schedule-list"></div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="lockers" hidden>
+    <h3>Taquillas especiales</h3>
+    <div class="tool-form">
+      <label for="locker-title">Descripción / referencia</label>
+      <input id="locker-title" type="text" maxlength="120" placeholder="Taquilla especial">
+      <label for="locker-number">Número o ubicación</label>
+      <input id="locker-number" type="text" maxlength="80" placeholder="Número / zona">
+      <label for="locker-details">Notas</label>
+      <textarea id="locker-details" maxlength="2000"></textarea>
+      <button class="btn btn-primary" id="btn-add-locker" type="button">Agregar taquilla</button>
+    </div>
+    <div class="ops-list" id="locker-list"></div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="limits" hidden>
+    <h3>Límites y comisiones</h3>
+    <div class="tool-form">
+      <label for="limit-title">Concepto</label>
+      <input id="limit-title" type="text" maxlength="120" placeholder="Nombre del límite o comisión">
+      <div class="two-fields">
+        <div><label for="limit-amount">Límite</label><input id="limit-amount" type="text" maxlength="60" placeholder="Monto / regla"></div>
+        <div><label for="limit-commission">Comisión</label><input id="limit-commission" type="text" maxlength="60" placeholder="Monto / porcentaje"></div>
+      </div>
+      <label for="limit-details">Notas</label>
+      <textarea id="limit-details" maxlength="2000"></textarea>
+      <button class="btn btn-primary" id="btn-add-limit" type="button">Agregar dato</button>
+    </div>
+    <div class="ops-list" id="limit-list"></div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="personal" hidden>
+    <h3>Tareas personales</h3>
+    <p class="sidebar-hint">Solo tú puedes ver y editar estas tareas.</p>
+    <div class="tool-form">
+      <label for="personal-title">Tarea</label>
+      <input id="personal-title" type="text" maxlength="200" placeholder="¿Qué necesitas hacer?">
+      <label for="personal-due">Fecha límite (opcional)</label>
+      <input id="personal-due" type="date">
+      <label for="personal-details">Notas</label>
+      <textarea id="personal-details" maxlength="3000"></textarea>
+      <button class="btn btn-primary" id="btn-add-personal" type="button">Agregar tarea personal</button>
+    </div>
+    <div class="ops-list" id="personal-list"></div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="admin" id="admin-panel" hidden>
+    <h3>Usuarios y permisos</h3>
+    <p class="sidebar-hint">El estado en línea se actualiza en tiempo real.</p>
+    <button class="btn btn-outline" id="btn-refresh-users" type="button">Actualizar usuarios</button>
+    <div class="ops-list" id="admin-user-list"></div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="profile" hidden>
+    <h3>Mi perfil</h3>
+    <p class="sidebar-hint">Cuenta: <strong id="profile-current-email"></strong></p>
+    <div class="profile-preview">
+      <img id="profile-preview-image" alt="Foto de perfil" src="" hidden>
+      <span id="profile-preview-placeholder">👤</span>
+    </div>
+    <div class="tool-form" id="profile-form">
+      <label for="profile-username">Nombre de usuario</label>
+      <input id="profile-username" type="text" maxlength="60" autocomplete="nickname">
+      <label for="profile-email">Correo nuevo (opcional)</label>
+      <input id="profile-email" type="email" autocomplete="email">
+      <label for="profile-avatar">Foto de perfil</label>
+      <input id="profile-avatar" type="file" accept="image/jpeg,image/png,image/webp">
+      <label for="profile-password">Nueva contraseña (opcional)</label>
+      <input id="profile-password" type="password" minlength="6" autocomplete="new-password">
+      <label for="profile-password-confirm">Repetir contraseña</label>
+      <input id="profile-password-confirm" type="password" minlength="6" autocomplete="new-password">
+      <button class="btn btn-primary" id="btn-save-profile" type="button">Guardar perfil</button>
+      <p class="sidebar-hint" id="profile-message" role="status"></p>
+    </div>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="cheatsheet" hidden>
+    <h3>Chuleta general</h3>
+    <p class="sidebar-hint">Notas compartidas para el equipo.</p>
+    <textarea id="chuleta-text" class="cheatsheet-text" maxlength="20000" placeholder="Reglas, contactos o notas importantes..."></textarea>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="filters" hidden>
+    <h3>Filtro por responsable</h3>
+    <label for="filtro-sidebar">Mostrar tareas de</label>
+    <select id="filtro-sidebar"><option value="todos">Todos</option></select>
+    <p id="sidebar-filter-indicator" class="sidebar-hint">Este filtro también se puede cambiar desde la barra principal.</p>
+  </section>
+  <section class="sidebar-panel" data-sidebar-panel="downloads" hidden>
+    <h3>Recursos de descarga</h3>
+    <p class="sidebar-hint">Enlaces compartidos a manuales, archivos y documentos.</p>
+    <div class="tool-form">
+      <label for="resource-title">Título</label>
+      <input id="resource-title" type="text" maxlength="100" placeholder="Ej. Manual de instalación">
+      <label for="resource-url">URL de descarga</label>
+      <input id="resource-url" type="url" placeholder="https://..." required>
+      <button class="btn btn-primary" id="btn-add-resource" type="button">Agregar recurso</button>
+    </div>
+    <p class="sidebar-count" id="resource-count">0 recursos</p>
+    <div class="resource-list" id="resource-list"></div>
+  </section>
+  </div>
+  <footer class="sidebar-footer">
+    <button class="btn btn-danger logout-button" id="btn-logout" type="button">⏻ Cerrar sesión / salir</button>
+  </footer>
+</aside>
 
 <script type="module">
 /* =====================================================================
@@ -1005,6 +1385,7 @@
    ===================================================================== */
 const SUPABASE_URL = "https://ylhpujoilxvddzrnxhhq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_7xkvO6R7_BvUNezUdMn-9A_RzkfD_wo";
+const ADMIN_EMAILS = ["chevistarmarcano31@gmail.com"];
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -1016,10 +1397,31 @@ let tareasLocales   = {};
 let equipoLocal     = {};
 let temporalesLocal = {};
 let comentariosLocal= {};
+let recursosLocales = {};
+const registrosOperativos = {
+  tarea_asignatura: {},
+  horario: {},
+  taquilla_especial: {},
+  limite_comision: {}
+};
+let reportesBug = {};
+let tareasPersonales = {};
+let usuariosAdmin = [];
+let usuariosEnLinea = new Set();
+let currentSession = null;
+let currentProfile = { username: "", avatar_path: null };
+let userPermissions = { can_manage_schedules: false, full_page_access: false };
+let isAdmin = false;
+let presenceChannel = null;
+let auxiliaryChannels = [];
 let escribiendo     = {};
 let modoReinicio    = localStorage.getItem("checklist_modo_reinicio") || "24h";
 let ultimoReinicioAplicado = 0;
 let isConnected = false;
+let realtimeChannel = null;
+let currentUserId = null;
+let lastAutomaticReset = "";
+let filtroResponsable = localStorage.getItem("checklist_filtro_responsable") || "todos";
 
 const $ = (sel) => document.querySelector(sel);
 const tbody          = $("#tbody-checklist");
@@ -1036,6 +1438,10 @@ const temporalList   = $("#temporal-list");
 const temporalCount  = $("#temporal-count");
 const commentsList   = $("#comments-list");
 const commentsCount  = $("#comments-count");
+const resourceList   = $("#resource-list");
+const resourceCount  = $("#resource-count");
+const sidebar        = $("#sidebar");
+const sidebarOverlay = $("#sidebar-overlay");
 
 function toast(msg, type = "info", ms = 3000) {
   const c = $("#toast-container");
@@ -1046,6 +1452,105 @@ function toast(msg, type = "info", ms = 3000) {
   setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(() => el.remove(), 300); }, ms);
 }
 
+function mostrarErrorAuth(message) {
+  const element = $("#auth-message");
+  element.textContent = message;
+  element.hidden = false;
+}
+
+async function procesarAuth(event) {
+  event.preventDefault();
+  const email = $("#auth-email").value.trim();
+  const password = $("#auth-password").value;
+  const message = $("#auth-message");
+  const submit = $("#auth-submit");
+  message.hidden = true;
+  submit.disabled = true;
+
+  try {
+    const result = $("#auth-mode").value === "signup"
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if ($("#auth-mode").value === "signup" && !result.data.session) {
+      mostrarErrorAuth("Cuenta creada. Revisa tu correo para confirmar el registro.");
+    }
+  } catch (error) {
+    mostrarErrorAuth(error.message || "No se pudo completar la autenticación.");
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function procesarCierreSesion() {
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    console.error("Error cerrando sesión:", error);
+    toast(`No se pudo cerrar sesión: ${error.message}`, "error", 6000);
+  }
+}
+
+function actualizarModoAuth() {
+  const signup = $("#auth-mode").value === "signup";
+  $("#auth-submit").textContent = signup ? "Crear cuenta" : "Iniciar sesión";
+  $("#auth-mode-toggle").textContent = signup ? "Ya tengo cuenta" : "Crear cuenta";
+}
+
+async function cambiarSesion(session) {
+  const userId = session?.user?.id || null;
+  if (userId === currentUserId && (userId === null || realtimeChannel)) return;
+  currentSession = session;
+  currentUserId = userId;
+  isAdmin = Boolean(session?.user?.email && ADMIN_EMAILS.includes(session.user.email.toLowerCase()));
+  $("#login-screen").hidden = Boolean(userId);
+  $("#app-content").hidden = !userId;
+  $("#user-email").textContent = session?.user?.email || "";
+
+  if (realtimeChannel) {
+    await supabase.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+  for (const channel of auxiliaryChannels) await supabase.removeChannel(channel);
+  auxiliaryChannels = [];
+  presenceChannel = null;
+  if (userId) {
+    await initSupabase();
+  } else {
+    currentSession = null;
+    isAdmin = false;
+    currentProfile = { username: "", avatar_path: null };
+    userPermissions = { can_manage_schedules: false, full_page_access: false };
+    setStatus(false);
+    closeSidebar();
+  }
+}
+
+async function inicializarAuth() {
+  $("#auth-form").addEventListener("submit", procesarAuth);
+  $("#auth-mode-toggle").addEventListener("click", () => {
+    $("#auth-mode").value = $("#auth-mode").value === "signup" ? "signin" : "signup";
+    $("#auth-message").hidden = true;
+    actualizarModoAuth();
+  });
+  $("#btn-logout").addEventListener("click", procesarCierreSesion);
+  actualizarModoAuth();
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => {
+      cambiarSesion(session).catch(error => {
+        console.error("Error actualizando la sesión:", error);
+        mostrarErrorAuth(error.message || "No se pudo cargar la sesión.");
+      });
+    }, 0);
+  });
+
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  await cambiarSesion(data.session);
+}
+
 function setStatus(online) {
   isConnected = online;
   statusDot.classList.toggle("online", online);
@@ -1053,10 +1558,10 @@ function setStatus(online) {
   statusText.textContent = online ? "Conectado a Supabase" : "Desconectado";
 }
 
-function escapeAttr(s) { return String(s).replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
 function escapeHtml(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+const escapeAttr = escapeHtml;
 function pad(n) { return String(n).padStart(2, "0"); }
 function formatHora(ts) { if (!ts) return ""; const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function formatFechaHora(ts) { if (!ts) return ""; const d = new Date(ts); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
@@ -1082,22 +1587,54 @@ function inicializarTema() {
    🚀 3) CONEXIÓN A SUPABASE Y SINCRONIZACIÓN
    ===================================================================== */
 async function initSupabase() {
-  if (SUPABASE_URL === "TU_URL_DE_SUPABASE_AQUI") {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     toast("⚠️ Configura tus credenciales de Supabase en el código.", "warning", 6000);
     setStatus(false);
     return;
   }
 
+  let checklistLoaded = false;
   try {
-    // 1. Cargar datos iniciales
-    const { data, error } = await supabase.from(TABLE).select('*');
-    if (error) throw error;
+    // Suscribirse antes de leer para reducir el intervalo en que podrían perderse cambios.
+    if (realtimeChannel) await supabase.removeChannel(realtimeChannel);
+    realtimeChannel = supabase.channel('checklist-data')
+      .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, manejarCambioRealtime)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED' && checklistLoaded) setStatus(true);
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          setStatus(false);
+          toast("No se pudo mantener la conexión en tiempo real.", "error", 6000);
+        }
+      });
 
+    let data = [];
+    try {
+      const result = await supabase.from(TABLE).select('*');
+      if (result.error) throw result.error;
+      data = result.data || [];
+      checklistLoaded = true;
+    } catch (error) {
+      console.error("Error cargando el checklist compartido:", error);
+      toast(`No se pudo cargar el checklist: ${error.message}`, "error", 7000);
+    }
+
+    tareasLocales = {};
+    equipoLocal = {};
+    temporalesLocal = {};
+    comentariosLocal = {};
+    recursosLocales = {};
+    Object.values(registrosOperativos).forEach(records => {
+      Object.keys(records).forEach(id => delete records[id]);
+    });
     data.forEach(row => {
-      if (row.tipo === 'tarea') tareasLocales[row.id] = row.datos;
-      if (row.tipo === 'equipo') equipoLocal[row.id] = row.datos;
-      if (row.tipo === 'temporal') temporalesLocal[row.id] = row.datos;
-      if (row.tipo === 'comentario') comentariosLocal[row.id] = row.datos;
+      const itemId = String(row.id).startsWith(`${row.tipo}_`) ? String(row.id).slice(row.tipo.length + 1) : row.id;
+      if (row.tipo === 'tarea') tareasLocales[itemId] = row.datos;
+      if (row.tipo === 'equipo') equipoLocal[itemId] = row.datos;
+      if (row.tipo === 'temporal') temporalesLocal[itemId] = row.datos;
+      if (row.tipo === 'comentario') comentariosLocal[itemId] = row.datos;
+      if (row.tipo === 'recurso') recursosLocales[itemId] = row.datos;
+      if (registrosOperativos[row.tipo]) registrosOperativos[row.tipo][itemId] = row.datos;
+      if (row.tipo === 'chuleta') $("#chuleta-text").value = row.datos?.texto ?? "";
       if (row.tipo === 'meta') {
         const m = row.datos;
         if (m.titulo !== undefined) $("#titulo").value = m.titulo;
@@ -1119,53 +1656,17 @@ async function initSupabase() {
     renderEquipo();
     renderTemporales();
     renderComentarios();
+    renderRecursos();
+    Object.keys(registrosOperativos).forEach(renderRegistrosOperativos);
+    actualizarFiltroResponsable();
     actualizarProgresoLocal();
-    setStatus(true);
-
-    // 2. Suscripción a cambios en Tiempo Real
-    supabase.channel('custom-all-channel')
-      .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, payload => {
-        const { eventType, new: newRow, old: oldRow } = payload;
-        
-        if (eventType === 'DELETE') {
-          // Como no tenemos el ID real, recargamos todo para mayor seguridad
-          window.location.reload(); 
-          return;
-        }
-
-        const row = newRow;
-        if (row.tipo === 'tarea') tareasLocales[row.id] = row.datos;
-        if (row.tipo === 'equipo') equipoLocal[row.id] = row.datos;
-        if (row.tipo === 'temporal') temporalesLocal[row.id] = row.datos;
-        if (row.tipo === 'comentario') comentariosLocal[row.id] = row.datos;
-        
-        if (row.tipo === 'meta') {
-          const m = row.datos;
-          // Evitar sobreescribir si el usuario está escribiendo (opcional por simplicidad)
-          if (document.activeElement.id !== 'titulo' && m.titulo !== undefined) $("#titulo").value = m.titulo;
-          if (document.activeElement.id !== 'responsable' && m.responsable !== undefined) $("#responsable").value = m.responsable;
-          if (document.activeElement.id !== 'notas' && m.notas !== undefined) $("#notas").value = m.notas;
-          // ... otros campos meta
-        }
-
-        if (row.tipo === 'reinicio') {
-          if (row.datos.ultimoReinicio > ultimoReinicioAplicado) {
-            ultimoReinicioAplicado = row.datos.ultimoReinicio;
-            aplicarReinicioVisual();
-            toast("🔄 Reinicio sincronizado.", "info");
-          }
-        }
-
-        renderTareas();
-        renderEquipo();
-        renderTemporales();
-        renderComentarios();
-        actualizarProgresoLocal();
-
-      })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') setStatus(true);
-      });
+    setStatus(checklistLoaded);
+    await cargarPerfilYPermisos();
+    await cargarTareasPersonales();
+    await cargarReportesBug();
+    suscribirHerramientasEnTiempoReal();
+    aplicarPermisosInterfaz();
+    if (isAdmin) await cargarUsuariosAdmin();
 
   } catch (e) {
     console.error(e);
@@ -1174,17 +1675,281 @@ async function initSupabase() {
   }
 }
 
+function puedeEditarTipo(tipo) {
+  if (!currentUserId || !isConnected) return false;
+  if (isAdmin) return true;
+  return tipo === "horario"
+    ? Boolean(userPermissions.can_manage_schedules)
+    : Boolean(userPermissions.full_page_access);
+}
+
+function actualizarAvatarUI(path) {
+  const imageIds = ["sidebar-avatar", "profile-preview-image"];
+  const placeholderIds = ["sidebar-avatar-placeholder", "profile-preview-placeholder"];
+  if (!path) {
+    imageIds.forEach(id => { $( `#${id}` ).hidden = true; });
+    placeholderIds.forEach(id => { $( `#${id}` ).hidden = false; });
+    return;
+  }
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  imageIds.forEach(id => {
+    const image = $( `#${id}` );
+    image.src = data.publicUrl;
+    image.hidden = false;
+  });
+  placeholderIds.forEach(id => { $( `#${id}` ).hidden = true; });
+}
+
+async function cargarPerfilYPermisos() {
+  userPermissions = { can_manage_schedules: false, full_page_access: isAdmin };
+  try {
+    const { data, error } = await supabase.from("user_profiles")
+      .select("id, username, avatar_path").eq("id", currentUserId).maybeSingle();
+    if (error) throw error;
+    currentProfile = data || { username: "", avatar_path: null };
+    $("#profile-username").value = currentProfile.username || "";
+    $("#profile-current-email").textContent = currentSession?.user?.email || "";
+    const username = currentProfile.username || currentSession?.user?.email?.split("@")[0] || "Usuario";
+    $("#sidebar-username").textContent = username;
+    $("#header-username").textContent = username;
+    actualizarAvatarUI(currentProfile.avatar_path);
+  } catch (error) {
+    console.error("Error cargando el perfil:", error);
+    toast(`No se pudo cargar el perfil: ${error.message}`, "error", 6000);
+  }
+
+  if (!isAdmin) {
+    try {
+      const { data, error } = await supabase.from("app_user_permissions")
+        .select("can_manage_schedules, full_page_access")
+        .eq("user_id", currentUserId).maybeSingle();
+      if (error) throw error;
+      if (data) userPermissions = data;
+    } catch (error) {
+      console.error("Error cargando permisos:", error);
+      toast("No se pudieron cargar los permisos. Se activó el modo de solo lectura.", "error", 7000);
+    }
+  }
+  $("#admin-nav-item").hidden = !isAdmin;
+  renderEquipo();
+  renderTareas();
+  renderTemporales();
+  renderComentarios();
+  renderRecursos();
+  Object.keys(registrosOperativos).forEach(renderRegistrosOperativos);
+  aplicarPermisosInterfaz();
+}
+
+function aplicarPermisosInterfaz() {
+  const canEdit = puedeEditarTipo("tarea");
+  const canAdjustSchedules = puedeEditarTipo("horario");
+  const disable = (selector, disabled) => {
+    document.querySelectorAll(selector).forEach(element => { element.disabled = disabled; });
+  };
+  disable(".meta-grid input, .meta-grid select, .team-form input, .team-form button", !canEdit);
+  disable("#btn-agregar, #btn-marcar, #btn-desmarcar, #btn-reiniciar", !canEdit);
+  disable("#tabla-checklist input, #tabla-checklist select, #tabla-checklist button", !canEdit);
+  disable(".temporal-form input, .temporal-form button, .temporal-list input, .temporal-list button", !canEdit);
+  disable(".comment-form input, .comment-form textarea, .comment-form button, .comment .remove", !canEdit);
+  disable(".notes-section textarea, .sign-section input", !canEdit);
+  disable("#resource-title, #resource-url, #btn-add-resource, .resource-delete, #chuleta-text", !canEdit);
+  disable("#assignment-subject, #assignment-title, #assignment-date, #assignment-details, #btn-add-assignment", !canEdit);
+  disable("#locker-title, #locker-number, #locker-details, #btn-add-locker", !canEdit);
+  disable("#limit-title, #limit-amount, #limit-commission, #limit-details, #btn-add-limit", !canEdit);
+  disable("#schedule-title, #schedule-date, #schedule-start, #schedule-end, #schedule-details, #btn-add-schedule", !canAdjustSchedules);
+  $("#schedule-permission-note").textContent = canAdjustSchedules
+    ? "Tienes permiso para crear y modificar horarios."
+    : "Puedes consultar los horarios; solo usuarios autorizados pueden cambiarlos.";
+  $("#btn-share-assignments").disabled = !Object.keys(registrosOperativos.tarea_asignatura).length;
+}
+
+async function cargarTareasPersonales() {
+  const { data, error } = await supabase.from("personal_tasks")
+    .select("*").eq("user_id", currentUserId).order("created_at", { ascending: false });
+  if (error) {
+    console.error("Error cargando tareas personales:", error);
+    toast(`No se pudieron cargar tus tareas personales: ${error.message}`, "error", 6000);
+    return;
+  }
+  tareasPersonales = Object.fromEntries((data || []).map(task => [task.id, task]));
+  renderTareasPersonales();
+}
+
+async function cargarReportesBug() {
+  const { data, error } = await supabase.from("bug_reports")
+    .select("*").order("created_at", { ascending: false });
+  if (error) {
+    console.error("Error cargando reportes:", error);
+    toast(`No se pudieron cargar los reportes de bugs: ${error.message}`, "error", 6000);
+    return;
+  }
+  reportesBug = Object.fromEntries((data || []).map(report => [report.id, report]));
+  renderReportesBug();
+}
+
+function suscribirHerramientasEnTiempoReal() {
+  const personalChannel = supabase.channel(`personal-tasks-${currentUserId}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "personal_tasks" }, payload => {
+      const task = payload.eventType === "DELETE" ? payload.old : payload.new;
+      if (!task?.id) return;
+      if (payload.eventType === "DELETE") delete tareasPersonales[task.id];
+      else tareasPersonales[task.id] = task;
+      renderTareasPersonales();
+    })
+    .subscribe();
+
+  const bugChannel = supabase.channel("bug-reports")
+    .on("postgres_changes", { event: "*", schema: "public", table: "bug_reports" }, payload => {
+      const report = payload.eventType === "DELETE" ? payload.old : payload.new;
+      if (!report?.id) return;
+      if (payload.eventType === "DELETE") delete reportesBug[report.id];
+      else reportesBug[report.id] = report;
+      renderReportesBug();
+    })
+    .subscribe();
+  auxiliaryChannels.push(personalChannel, bugChannel);
+
+  presenceChannel = supabase.channel("checklist-online-users", {
+    config: { presence: { key: currentUserId } }
+  });
+  presenceChannel.on("presence", { event: "sync" }, () => {
+    const state = presenceChannel.presenceState();
+    usuariosEnLinea = new Set(Object.values(state).flat().map(entry => entry.user_id).filter(Boolean));
+    renderUsuariosAdmin();
+  });
+  presenceChannel.subscribe(status => {
+    if (status === "SUBSCRIBED") {
+      presenceChannel.track({
+        user_id: currentUserId,
+        username: currentProfile.username || currentSession?.user?.email || "Usuario"
+      }).catch(error => {
+        console.error("Error publicando presencia:", error);
+        toast("No se pudo actualizar el estado en línea.", "error");
+      });
+    }
+  });
+  auxiliaryChannels.push(presenceChannel);
+}
+
+async function cargarUsuariosAdmin() {
+  if (!isAdmin) return;
+  const { data, error } = await supabase.functions.invoke("admin-users", { body: { action: "list" } });
+  if (error) {
+    console.error("Error consultando usuarios admin:", error);
+    toast(`No se pudieron consultar los usuarios: ${error.message}`, "error", 7000);
+    return;
+  }
+  usuariosAdmin = data?.users || [];
+  renderUsuariosAdmin();
+}
+
+function manejarCambioRealtime(payload) {
+  const { eventType, new: newRow, old: oldRow } = payload;
+  const row = eventType === "DELETE" ? { ...oldRow } : newRow;
+  if (!row?.id) return;
+  if (!row.tipo) {
+    row.tipo = ["tarea", "equipo", "temporal", "comentario", "recurso", "chuleta", "meta", "reinicio",
+      "tarea_asignatura", "horario", "taquilla_especial", "limite_comision"]
+      .find(tipo => String(row.id).startsWith(`${tipo}_`));
+  }
+  if (!row.tipo) return;
+  const id = String(row.id).startsWith(`${row.tipo}_`) ? String(row.id).slice(row.tipo.length + 1) : row.id;
+  const stores = {
+    tarea: tareasLocales,
+    equipo: equipoLocal,
+    temporal: temporalesLocal,
+    comentario: comentariosLocal,
+    recurso: recursosLocales,
+    ...registrosOperativos
+  };
+  const store = stores[row.tipo];
+  const changed = eventType === "DELETE"
+    ? Boolean(store && Object.prototype.hasOwnProperty.call(store, id))
+    : !store || JSON.stringify(store[id]) !== JSON.stringify(row.datos);
+
+  if (eventType === "DELETE") {
+    if (row.tipo === "tarea") delete tareasLocales[id];
+    if (row.tipo === "equipo") delete equipoLocal[id];
+    if (row.tipo === "temporal") delete temporalesLocal[id];
+    if (row.tipo === "comentario") delete comentariosLocal[id];
+    if (row.tipo === "recurso") delete recursosLocales[id];
+    if (registrosOperativos[row.tipo]) delete registrosOperativos[row.tipo][id];
+  } else {
+    if (row.tipo === "tarea") tareasLocales[id] = row.datos;
+    if (row.tipo === "equipo") equipoLocal[id] = row.datos;
+    if (row.tipo === "temporal") temporalesLocal[id] = row.datos;
+    if (row.tipo === "comentario") comentariosLocal[id] = row.datos;
+    if (row.tipo === "recurso") recursosLocales[id] = row.datos;
+    if (registrosOperativos[row.tipo]) registrosOperativos[row.tipo][id] = row.datos;
+
+    if (row.tipo === "chuleta" && document.activeElement !== $("#chuleta-text")) {
+      $("#chuleta-text").value = row.datos?.texto ?? "";
+    }
+    if (row.tipo === "meta") {
+      const m = row.datos || {};
+      const fields = {
+        titulo: "titulo", responsable: "responsable", fechaCreacion: "fecha-creacion",
+        fechaLimite: "fecha-limite", categoria: "categoria", notas: "notas",
+        revisadoPor: "revisado-por", firma: "firma", fechaFirma: "fecha-firma"
+      };
+      Object.entries(fields).forEach(([key, selector]) => {
+        const element = $( `#${selector}` );
+        if (document.activeElement !== element && m[key] !== undefined) element.value = m[key];
+      });
+    }
+    if (row.tipo === "reinicio" && row.datos?.ultimoReinicio > ultimoReinicioAplicado) {
+      ultimoReinicioAplicado = row.datos.ultimoReinicio;
+      aplicarReinicioVisual();
+      toast("🔄 Reinicio sincronizado.", "info");
+    }
+  }
+
+  if (row.tipo === "tarea" && changed) renderTareas();
+  if (row.tipo === "equipo" && changed) {
+    renderEquipo();
+    actualizarFiltroResponsable();
+    renderTareas();
+  }
+  if (row.tipo === "temporal" && changed) renderTemporales();
+  if (row.tipo === "comentario" && changed) renderComentarios();
+  if (row.tipo === "recurso" && changed) renderRecursos();
+  if (registrosOperativos[row.tipo] && changed) renderRegistrosOperativos(row.tipo);
+  if (row.tipo === "tarea" || row.tipo === "reinicio") actualizarProgresoLocal();
+}
+
 // Función genérica para guardar en Supabase
 async function guardarEnDB(tipo, id, datos) {
-  if (!isConnected) return; // Si no hay internet o config, no hace nada
+  if (!currentUserId) {
+    toast("Inicia sesión para guardar cambios.", "warning");
+    return false;
+  }
+  if (!puedeEditarTipo(tipo)) {
+    toast(tipo === "horario"
+      ? "No tienes permiso para modificar horarios."
+      : "Tu cuenta tiene acceso de solo lectura.", "warning");
+    return false;
+  }
   const { error } = await supabase.from(TABLE).upsert({ id: `${tipo}_${id}`, tipo, datos });
-  if (error) console.error("Error guardando:", error);
+  if (error) {
+    console.error("Error guardando:", error);
+    toast(`No se pudo guardar: ${error.message}`, "error", 6000);
+    return false;
+  }
+  return true;
 }
 
 async function borrarDeDB(tipo, id) {
-  if (!isConnected) return;
+  if (!puedeEditarTipo(tipo)) {
+    toast("No tienes permiso para eliminar este elemento.", "warning");
+    return false;
+  }
   const { error } = await supabase.from(TABLE).delete().eq('id', `${tipo}_${id}`);
-  if (error) console.error("Error borrando:", error);
+  if (error) {
+    console.error("Error borrando:", error);
+    toast(`No se pudo eliminar: ${error.message}`, "error", 6000);
+    return false;
+  }
+  return true;
 }
 
 /* =====================================================================
@@ -1203,7 +1968,7 @@ function renderEquipo() {
       chip.innerHTML = `
         <span>${escapeHtml(m.nombre || "Sin nombre")}</span>
         ${m.rol ? `<span class="role">${escapeHtml(m.rol)}</span>` : ""}
-        <button class="remove" title="Quitar miembro" data-id="${id}">✕</button>
+        <button class="remove" title="Quitar miembro" data-id="${id}" ${puedeEditarTipo("equipo") ? "" : "disabled"}>✕</button>
       `;
       teamList.appendChild(chip);
     });
@@ -1221,6 +1986,45 @@ function renderEquipo() {
   document.querySelectorAll(".responsable, .tarea, #responsable, #temp-asignado, #temp-texto, #comment-autor, #revisado-por").forEach(inp => {
     inp.setAttribute("list", "lista-miembros");
   });
+  actualizarFiltroResponsable();
+}
+
+function actualizarFiltroResponsable() {
+  const selects = [$("#filtro-responsable"), $("#filtro-sidebar")];
+  const nombres = [...new Set(Object.values(equipoLocal).map(m => m.nombre?.trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "es"));
+
+  if (filtroResponsable !== "todos" && !nombres.includes(filtroResponsable)) {
+    filtroResponsable = "todos";
+    localStorage.setItem("checklist_filtro_responsable", filtroResponsable);
+  }
+
+  selects.forEach(select => {
+    const previous = select.value;
+    select.innerHTML = '<option value="todos">Todos</option>' +
+      nombres.map(nombre => `<option value="${escapeAttr(nombre)}">${escapeHtml(nombre)}</option>`).join("");
+    select.value = nombres.includes(previous) && previous !== "todos" ? previous : filtroResponsable;
+  });
+  $("#filtro-indicador").textContent = filtroResponsable === "todos"
+    ? "Mostrando tareas de: Todos"
+    : `Mostrando tareas de: ${filtroResponsable}`;
+  if ($("#sidebar-filter-indicator")) {
+    $("#sidebar-filter-indicator").textContent = `Mostrando tareas de: ${filtroResponsable === "todos" ? "Todos" : filtroResponsable}`;
+  }
+}
+
+function cambiarFiltroResponsable(valor) {
+  filtroResponsable = valor || "todos";
+  localStorage.setItem("checklist_filtro_responsable", filtroResponsable);
+  $("#filtro-responsable").value = filtroResponsable;
+  $("#filtro-sidebar").value = filtroResponsable;
+  $("#filtro-indicador").textContent = filtroResponsable === "todos"
+    ? "Mostrando tareas de: Todos"
+    : `Mostrando tareas de: ${filtroResponsable}`;
+  if ($("#sidebar-filter-indicator")) {
+    $("#sidebar-filter-indicator").textContent = `Mostrando tareas de: ${filtroResponsable === "todos" ? "Todos" : filtroResponsable}`;
+  }
+  renderTareas();
 }
 
 async function agregarMiembro() {
@@ -1250,9 +2054,14 @@ async function quitarMiembro(id) {
    🖼️ 5) TAREAS
    ===================================================================== */
 function renderTareas() {
-  const ids = Object.keys(tareasLocales).sort((a, b) => (tareasLocales[a].creadoEn || 0) - (tareasLocales[b].creadoEn || 0));
+  const ids = Object.keys(tareasLocales)
+    .filter(id => filtroResponsable === "todos" || (tareasLocales[id].responsable || "").trim() === filtroResponsable)
+    .sort((a, b) => (tareasLocales[a].creadoEn || 0) - (tareasLocales[b].creadoEn || 0));
   tbody.innerHTML = "";
   emptyState.style.display = ids.length ? "none" : "block";
+  emptyState.textContent = filtroResponsable === "todos"
+    ? "No hay tareas aún. Usa “Agregar tarea” para comenzar."
+    : `No hay tareas asignadas a ${filtroResponsable}.`;
 
   ids.forEach((id, idx) => {
     const t = tareasLocales[id];
@@ -1260,30 +2069,32 @@ function renderTareas() {
     tr.dataset.id = id;
     tr.innerHTML = `
       <td class="row-num">${idx + 1}</td>
-      <td class="check-cell"><input type="checkbox" class="chk-completado" ${t.completado ? "checked" : ""}></td>
-      <td><input type="text" class="tarea" list="lista-miembros" value="${escapeAttr(t.tarea || "")}" placeholder="Describe la tarea..."></td>
+      <td class="check-cell"><input type="checkbox" class="chk-completado" ${t.completado ? "checked" : ""} ${puedeEditarTipo("tarea") ? "" : "disabled"}></td>
+      <td><input type="text" class="tarea" list="lista-miembros" value="${escapeAttr(t.tarea || "")}" placeholder="Describe la tarea..." ${puedeEditarTipo("tarea") ? "" : "disabled"}></td>
       <td>
-        <select class="prioridad">
+        <select class="prioridad" ${puedeEditarTipo("tarea") ? "" : "disabled"}>
           <option value="alta"  ${t.prioridad === "alta"  ? "selected" : ""}>🔴 Alta</option>
           <option value="media" ${t.prioridad === "media" || !t.prioridad ? "selected" : ""}>🟡 Media</option>
           <option value="baja"  ${t.prioridad === "baja"  ? "selected" : ""}>🟢 Baja</option>
         </select>
       </td>
-      <td><input type="text" class="responsable" list="lista-miembros" value="${escapeAttr(t.responsable || "")}" placeholder="Nombre o miembro"></td>
-      <td><input type="date" class="fecha" value="${t.fecha || ""}"></td>
+      <td><input type="text" class="responsable" list="lista-miembros" value="${escapeAttr(t.responsable || "")}" placeholder="Nombre o miembro" ${puedeEditarTipo("tarea") ? "" : "disabled"}></td>
+      <td><input type="text" class="ubicacion" value="${escapeAttr(t.ubicacion || "")}" placeholder="Ubicación / taquilla" ${puedeEditarTipo("tarea") ? "" : "disabled"}></td>
+      <td><input type="date" class="fecha" value="${t.fecha || ""}" ${puedeEditarTipo("tarea") ? "" : "disabled"}></td>
       <td>
-        <select class="estado estado-select">
+        <select class="estado estado-select" ${puedeEditarTipo("tarea") ? "" : "disabled"}>
           <option value="pendiente"  ${t.estado === "pendiente"  || !t.estado ? "selected" : ""}>⏳ Pendiente</option>
           <option value="proceso"    ${t.estado === "proceso"    ? "selected" : ""}>🔄 En proceso</option>
           <option value="completado" ${t.estado === "completado" ? "selected" : ""}>✅ Completado</option>
         </select>
       </td>
-      <td><input type="text" class="observaciones" value="${escapeAttr(t.observaciones || "")}" placeholder="Notas..."></td>
-      <td class="delete-cell"><button class="btn-del" title="Eliminar">🗑️</button></td>
+      <td><input type="text" class="observaciones" value="${escapeAttr(t.observaciones || "")}" placeholder="Notas..." ${puedeEditarTipo("tarea") ? "" : "disabled"}></td>
+      <td class="delete-cell"><button class="btn-del" title="Eliminar" ${puedeEditarTipo("tarea") ? "" : "disabled"}>🗑️</button></td>
     `;
     tbody.appendChild(tr);
     enlazarFila(tr, id);
   });
+  aplicarPermisosInterfaz();
 }
 
 function enlazarFila(tr, id) {
@@ -1291,6 +2102,7 @@ function enlazarFila(tr, id) {
   const inpTarea  = tr.querySelector(".tarea");
   const selPrio   = tr.querySelector(".prioridad");
   const inpResp   = tr.querySelector(".responsable");
+  const inpUbicacion = tr.querySelector(".ubicacion");
   const inpFecha  = tr.querySelector(".fecha");
   const selEstado = tr.querySelector(".estado");
   const inpObs    = tr.querySelector(".observaciones");
@@ -1299,9 +2111,9 @@ function enlazarFila(tr, id) {
   const persist = (campo, valor, inmediato = false) => {
     const key = `${id}.${campo}`;
     if (escribiendo[key]) clearTimeout(escribiendo[key]);
+    if (!tareasLocales[id]) tareasLocales[id] = {};
+    tareasLocales[id][campo] = valor;
     const commit = () => {
-      if (!tareasLocales[id]) tareasLocales[id] = {};
-      tareasLocales[id][campo] = valor;
       guardarEnDB('tarea', id, tareasLocales[id]);
     };
     if (inmediato) commit();
@@ -1327,6 +2139,7 @@ function enlazarFila(tr, id) {
   inpTarea.addEventListener("input",  () => persist("tarea", inpTarea.value));
   selPrio.addEventListener("change",  () => persist("prioridad", selPrio.value, true));
   inpResp.addEventListener("input",   () => persist("responsable", inpResp.value));
+  inpUbicacion.addEventListener("input", () => persist("ubicacion", inpUbicacion.value));
   inpFecha.addEventListener("change", () => persist("fecha", inpFecha.value, true));
   inpObs.addEventListener("input",    () => persist("observaciones", inpObs.value));
 
@@ -1341,7 +2154,7 @@ function enlazarFila(tr, id) {
 
 async function agregarFila() {
   const id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
-  const nueva = { tarea: "", prioridad: "media", responsable: "", fecha: "", estado: "pendiente", completado: false, observaciones: "", creadoEn: Date.now() };
+  const nueva = { tarea: "", prioridad: "media", responsable: "", ubicacion: "", fecha: "", estado: "pendiente", completado: false, observaciones: "", creadoEn: Date.now() };
   tareasLocales[id] = nueva;
   renderTareas();
   actualizarProgresoLocal();
@@ -1418,6 +2231,13 @@ function actualizarProgresoLocal() {
   progressText.textContent = `${comp} / ${total} completadas (${pct}%)`;
 }
 
+function obtenerClaveReinicio(now) {
+  if (modoReinicio === "1h") {
+    return `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}`;
+  }
+  return now.toDateString();
+}
+
 function tickReloj() {
   const now = new Date();
   clockTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
@@ -1435,7 +2255,13 @@ function tickReloj() {
   const m = Math.floor((diff % 3600000) / 60000);
   const s = Math.floor((diff % 60000) / 1000);
   clockCd.textContent = `Reinicio en ${pad(h)}:${pad(m)}:${pad(s)}`;
-  if (diff <= 1000 && diff >= 0 && isConnected) ejecutarReinicio();
+  const resetKey = obtenerClaveReinicio(now);
+  if (!lastAutomaticReset) {
+    lastAutomaticReset = resetKey;
+  } else if (lastAutomaticReset !== resetKey) {
+    lastAutomaticReset = resetKey;
+    if (currentUserId && puedeEditarTipo("tarea")) ejecutarReinicio();
+  }
 }
 setInterval(tickReloj, 1000);
 
@@ -1453,12 +2279,13 @@ function renderTemporales() {
     div.className = "temporal-item" + (t.completado ? " completed" : "");
     div.dataset.id = id;
     div.innerHTML = `
-      <input type="checkbox" class="temp-chk" ${t.completado ? "checked" : ""}>
+      <input type="checkbox" class="temp-chk" ${t.completado ? "checked" : ""} ${puedeEditarTipo("temporal") ? "" : "disabled"}>
       <span class="temp-texto">${escapeHtml(t.texto || "")}</span>
       <div class="temp-meta">
         ${t.asignado ? `<span class="temp-badge">👤 ${escapeHtml(t.asignado)}</span>` : ""}
+        ${t.horario ? `<span class="temp-badge">🕒 ${escapeHtml(t.horario)}</span>` : ""}
         <span class="temp-time">${formatHora(t.creadoEn)}</span>
-        <button class="btn-del temp-del" title="Eliminar temporal">🗑️</button>
+        <button class="btn-del temp-del" title="Eliminar temporal" ${puedeEditarTipo("temporal") ? "" : "disabled"}>🗑️</button>
       </div>
     `;
     temporalList.appendChild(div);
@@ -1482,19 +2309,556 @@ function renderTemporales() {
 async function agregarTemporal() {
   const texto = $("#temp-texto").value.trim();
   const asignado = $("#temp-asignado").value.trim();
+  const horario = $("#temp-horario").value.trim();
   if (!texto) { toast("Escribe la tarea temporal.", "warning"); return; }
   const id = Date.now().toString();
-  const nuevo = { texto, asignado, completado: false, creadoEn: Date.now() };
+  const nuevo = { texto, asignado, horario, completado: false, creadoEn: Date.now() };
   temporalesLocal[id] = nuevo;
   renderTemporales();
   guardarEnDB('temporal', id, nuevo);
   $("#temp-texto").value = "";
   $("#temp-asignado").value = "";
+  $("#temp-horario").value = "";
   $("#temp-texto").focus();
 }
 
 /* =====================================================================
-   💬 9) COMENTARIOS
+   📎 9) RECURSOS Y CHULETA
+   ===================================================================== */
+function renderRecursos() {
+  const ids = Object.keys(recursosLocales).sort((a, b) =>
+    (recursosLocales[a]?.titulo || "").localeCompare(recursosLocales[b]?.titulo || "", "es"));
+  resourceList.innerHTML = "";
+  resourceCount.textContent = `${ids.length} recurso${ids.length === 1 ? "" : "s"}`;
+  if (!ids.length) {
+    resourceList.innerHTML = '<p class="sidebar-empty">Aún no hay recursos guardados.</p>';
+    return;
+  }
+
+  ids.forEach(id => {
+    const recurso = recursosLocales[id] || {};
+    let safeUrl;
+    try {
+      const parsedUrl = new URL(recurso.url);
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) return;
+      safeUrl = parsedUrl.href;
+    } catch {
+      return;
+    }
+    const item = document.createElement("div");
+    item.className = "resource-item";
+    item.innerHTML = `
+      <a class="resource-link" href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">
+        <span>${escapeHtml(recurso.titulo || "Recurso")}</span><span aria-hidden="true">↗</span>
+      </a>
+      <button class="resource-delete" type="button" title="Eliminar recurso" aria-label="Eliminar ${escapeAttr(recurso.titulo || "recurso")}" ${puedeEditarTipo("recurso") ? "" : "disabled"}>✕</button>`;
+    item.querySelector(".resource-delete").addEventListener("click", async () => {
+      if (!confirm(`¿Eliminar el recurso "${recurso.titulo}" para todos?`)) return;
+      delete recursosLocales[id];
+      renderRecursos();
+      await borrarDeDB("recurso", id);
+    });
+    resourceList.appendChild(item);
+  });
+}
+
+async function agregarRecurso() {
+  const titulo = $("#resource-title").value.trim();
+  const urlTexto = $("#resource-url").value.trim();
+  if (!titulo || !urlTexto) {
+    toast("Escribe el título y la URL del recurso.", "warning");
+    return;
+  }
+
+  let url;
+  try {
+    url = new URL(urlTexto);
+  } catch {
+    toast("La URL no es válida.", "warning");
+    return;
+  }
+  if (!["http:", "https:"].includes(url.protocol)) {
+    toast("Los recursos deben usar una URL http o https.", "warning");
+    return;
+  }
+
+  const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const recurso = { titulo, url: url.href, creadoEn: Date.now() };
+  recursosLocales[id] = recurso;
+  renderRecursos();
+  await guardarEnDB("recurso", id, recurso);
+  $("#resource-title").value = "";
+  $("#resource-url").value = "";
+  $("#resource-title").focus();
+}
+
+let chuletaTimeout = null;
+function guardarChuleta() {
+  clearTimeout(chuletaTimeout);
+  chuletaTimeout = setTimeout(() => {
+    guardarEnDB("chuleta", "global", { texto: $("#chuleta-text").value });
+  }, 450);
+}
+
+const operationalLists = {
+  tarea_asignatura: "#assignment-list",
+  horario: "#schedule-list",
+  taquilla_especial: "#locker-list",
+  limite_comision: "#limit-list"
+};
+
+function renderRegistrosOperativos(tipo) {
+  const container = $(operationalLists[tipo]);
+  const entries = Object.entries(registrosOperativos[tipo] || {})
+    .sort((a, b) => (b[1].creadoEn || 0) - (a[1].creadoEn || 0));
+  container.innerHTML = "";
+  if (!entries.length) {
+    container.innerHTML = '<p class="sidebar-empty">Todavía no hay elementos.</p>';
+    if (tipo === "tarea_asignatura") $("#btn-share-assignments").disabled = true;
+    return;
+  }
+
+  entries.forEach(([id, record]) => {
+    let title = "";
+    let lines = [];
+    if (tipo === "tarea_asignatura") {
+      title = `${record.asignatura || "Asignatura"}: ${record.tarea || "Tarea"}`;
+      lines = [record.fechaEntrega ? `Entrega: ${record.fechaEntrega}` : "", record.detalles || ""];
+    } else if (tipo === "horario") {
+      title = record.titulo || "Horario";
+      lines = [`${record.fecha || ""} · ${record.inicio || "--:--"}–${record.fin || "--:--"}`, record.detalles || ""];
+    } else if (tipo === "taquilla_especial") {
+      title = record.titulo || "Taquilla especial";
+      lines = [record.numero ? `Número / ubicación: ${record.numero}` : "", record.detalles || ""];
+    } else {
+      title = record.titulo || "Límite o comisión";
+      lines = [
+        record.limite ? `Límite: ${record.limite}` : "",
+        record.comision ? `Comisión: ${record.comision}` : "",
+        record.detalles || ""
+      ];
+    }
+
+    const card = document.createElement("article");
+    card.className = "ops-card";
+    card.innerHTML = `<h4>${escapeHtml(title)}</h4>${lines.filter(Boolean).map(line => `<p>${escapeHtml(line)}</p>`).join("")}`;
+    if (puedeEditarTipo(tipo)) {
+      const actions = document.createElement("div");
+      actions.className = "ops-card-actions";
+      const removeButton = document.createElement("button");
+      removeButton.className = "remove-operation";
+      removeButton.type = "button";
+      removeButton.textContent = "Eliminar";
+      removeButton.addEventListener("click", async () => {
+        if (!confirm("¿Eliminar este elemento compartido?")) return;
+        delete registrosOperativos[tipo][id];
+        renderRegistrosOperativos(tipo);
+        await borrarDeDB(tipo, id);
+      });
+      actions.appendChild(removeButton);
+      card.appendChild(actions);
+    }
+    container.appendChild(card);
+  });
+  if (tipo === "tarea_asignatura") {
+    $("#btn-share-assignments").disabled = !Object.keys(registrosOperativos.tarea_asignatura).length;
+  }
+}
+
+async function agregarRegistroOperativo(tipo, datos) {
+  if (!puedeEditarTipo(tipo)) {
+    toast(tipo === "horario" ? "No tienes permiso para modificar horarios." : "Tu cuenta tiene acceso de solo lectura.", "warning");
+    return false;
+  }
+  const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const record = { ...datos, creadoEn: Date.now(), creadoPor: currentUserId };
+  registrosOperativos[tipo][id] = record;
+  renderRegistrosOperativos(tipo);
+  if (await guardarEnDB(tipo, id, record)) {
+    toast("Elemento guardado para el equipo.", "success");
+    return true;
+  }
+  delete registrosOperativos[tipo][id];
+  renderRegistrosOperativos(tipo);
+  return false;
+}
+
+async function agregarTareaAsignatura() {
+  const asignatura = $("#assignment-subject").value.trim();
+  const tarea = $("#assignment-title").value.trim();
+  if (!asignatura || !tarea) {
+    toast("Completa la asignatura y la tarea.", "warning");
+    return;
+  }
+  if (await agregarRegistroOperativo("tarea_asignatura", {
+    asignatura, tarea, fechaEntrega: $("#assignment-date").value,
+    detalles: $("#assignment-details").value.trim()
+  })) {
+    $("#assignment-title").value = "";
+    $("#assignment-date").value = "";
+    $("#assignment-details").value = "";
+  }
+}
+
+async function agregarHorario() {
+  const titulo = $("#schedule-title").value.trim();
+  const fecha = $("#schedule-date").value;
+  const inicio = $("#schedule-start").value;
+  const fin = $("#schedule-end").value;
+  if (!titulo || !fecha || !inicio || !fin || fin <= inicio) {
+    toast("Completa el nombre, fecha y un intervalo válido para el horario.", "warning");
+    return;
+  }
+  if (await agregarRegistroOperativo("horario", {
+    titulo, fecha, inicio, fin, detalles: $("#schedule-details").value.trim()
+  })) {
+    $("#schedule-title").value = "";
+    $("#schedule-date").value = "";
+    $("#schedule-start").value = "";
+    $("#schedule-end").value = "";
+    $("#schedule-details").value = "";
+  }
+}
+
+async function agregarTaquillaEspecial() {
+  const titulo = $("#locker-title").value.trim();
+  if (!titulo) {
+    toast("Escribe una descripción para la taquilla.", "warning");
+    return;
+  }
+  if (await agregarRegistroOperativo("taquilla_especial", {
+    titulo, numero: $("#locker-number").value.trim(),
+    detalles: $("#locker-details").value.trim()
+  })) {
+    $("#locker-title").value = "";
+    $("#locker-number").value = "";
+    $("#locker-details").value = "";
+  }
+}
+
+async function agregarLimiteComision() {
+  const titulo = $("#limit-title").value.trim();
+  if (!titulo) {
+    toast("Escribe el concepto del límite o comisión.", "warning");
+    return;
+  }
+  if (await agregarRegistroOperativo("limite_comision", {
+    titulo, limite: $("#limit-amount").value.trim(),
+    comision: $("#limit-commission").value.trim(),
+    detalles: $("#limit-details").value.trim()
+  })) {
+    $("#limit-title").value = "";
+    $("#limit-amount").value = "";
+    $("#limit-commission").value = "";
+    $("#limit-details").value = "";
+  }
+}
+
+function compartirTareasAsignatura() {
+  const tasks = Object.values(registrosOperativos.tarea_asignatura)
+    .sort((a, b) => (a.fechaEntrega || "").localeCompare(b.fechaEntrega || ""));
+  if (!tasks.length) {
+    toast("Agrega una tarea de asignatura antes de compartir.", "warning");
+    return;
+  }
+  const message = ["Tareas de asignatura:", ...tasks.map(task =>
+    `• ${task.asignatura}: ${task.tarea}${task.fechaEntrega ? ` (entrega: ${task.fechaEntrega})` : ""}${task.detalles ? `\n  ${task.detalles}` : ""}`
+  )].join("\n");
+  window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+}
+
+async function agregarReporteBug() {
+  const title = $("#bug-title").value.trim();
+  const description = $("#bug-description").value.trim();
+  if (!title || !description) {
+    toast("Escribe un título y una descripción del bug.", "warning");
+    return;
+  }
+  const { data, error } = await supabase.from("bug_reports").insert({
+    created_by: currentUserId, title, description
+  }).select("*").single();
+  if (error) {
+    console.error("Error guardando el reporte:", error);
+    toast(`No se pudo enviar el reporte: ${error.message}`, "error", 6000);
+    return;
+  }
+  reportesBug[data.id] = data;
+  renderReportesBug();
+  $("#bug-title").value = "";
+  $("#bug-description").value = "";
+  toast("Reporte de bug enviado.", "success");
+}
+
+function renderReportesBug() {
+  const container = $("#bug-list");
+  const entries = Object.values(reportesBug).sort((a, b) =>
+    new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  container.innerHTML = "";
+  if (!entries.length) {
+    container.innerHTML = '<p class="sidebar-empty">Todavía no hay reportes.</p>';
+    return;
+  }
+  entries.forEach(report => {
+    const card = document.createElement("article");
+    card.className = "ops-card";
+    card.innerHTML = `<h4>${escapeHtml(report.title)}</h4><p>${escapeHtml(report.description)}</p><small>${escapeHtml(report.status.replace("_", " "))} · ${formatFechaHora(report.created_at)}</small>`;
+    if (isAdmin) {
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", `Estado del reporte ${report.title}`);
+      [["abierto", "Abierto"], ["en_revision", "En revisión"], ["resuelto", "Resuelto"]].forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        option.selected = report.status === value;
+        select.appendChild(option);
+      });
+      select.addEventListener("change", () => actualizarEstadoBug(report.id, select.value));
+      const actions = document.createElement("div");
+      actions.className = "ops-card-actions";
+      actions.appendChild(select);
+      card.appendChild(actions);
+    }
+    container.appendChild(card);
+  });
+}
+
+async function actualizarEstadoBug(id, status) {
+  const { data, error } = await supabase.from("bug_reports")
+    .update({ status, updated_at: new Date().toISOString() }).eq("id", id).select("*").single();
+  if (error) {
+    console.error("Error actualizando el reporte:", error);
+    toast(`No se pudo actualizar el reporte: ${error.message}`, "error", 6000);
+    return;
+  }
+  reportesBug[id] = data;
+  renderReportesBug();
+}
+
+async function agregarTareaPersonal() {
+  const title = $("#personal-title").value.trim();
+  if (!title) {
+    toast("Escribe el nombre de la tarea personal.", "warning");
+    return;
+  }
+  const { data, error } = await supabase.from("personal_tasks").insert({
+    user_id: currentUserId,
+    title,
+    due_date: $("#personal-due").value || null,
+    details: $("#personal-details").value.trim()
+  }).select("*").single();
+  if (error) {
+    console.error("Error creando tarea personal:", error);
+    toast(`No se pudo guardar la tarea: ${error.message}`, "error", 6000);
+    return;
+  }
+  tareasPersonales[data.id] = data;
+  renderTareasPersonales();
+  $("#personal-title").value = "";
+  $("#personal-due").value = "";
+  $("#personal-details").value = "";
+}
+
+function renderTareasPersonales() {
+  const container = $("#personal-list");
+  const tasks = Object.values(tareasPersonales).sort((a, b) =>
+    new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  container.innerHTML = "";
+  if (!tasks.length) {
+    container.innerHTML = '<p class="sidebar-empty">No tienes tareas personales.</p>';
+    return;
+  }
+  tasks.forEach(task => {
+    const card = document.createElement("article");
+    card.className = `ops-card${task.completed ? " personal-task-completed" : ""}`;
+    card.innerHTML = `<h4>${escapeHtml(task.title)}</h4>${task.details ? `<p>${escapeHtml(task.details)}</p>` : ""}${task.due_date ? `<small>Fecha límite: ${escapeHtml(task.due_date)}</small>` : ""}`;
+    const actions = document.createElement("div");
+    actions.className = "ops-card-actions";
+    const label = document.createElement("label");
+    label.className = "permission-toggle";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.completed;
+    check.setAttribute("aria-label", `Marcar ${task.title} como completada`);
+    check.addEventListener("change", () => actualizarTareaPersonal(task.id, { completed: check.checked }));
+    label.append(check, document.createTextNode("Completada"));
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-operation";
+    removeButton.textContent = "Eliminar";
+    removeButton.addEventListener("click", () => borrarTareaPersonal(task.id));
+    actions.append(label, removeButton);
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+}
+
+async function actualizarTareaPersonal(id, changes) {
+  const { data, error } = await supabase.from("personal_tasks").update(changes)
+    .eq("id", id).eq("user_id", currentUserId).select("*").single();
+  if (error) {
+    console.error("Error actualizando tarea personal:", error);
+    toast(`No se pudo actualizar la tarea: ${error.message}`, "error", 6000);
+    return;
+  }
+  tareasPersonales[id] = data;
+  renderTareasPersonales();
+}
+
+async function borrarTareaPersonal(id) {
+  if (!confirm("¿Eliminar esta tarea personal?")) return;
+  const { error } = await supabase.from("personal_tasks").delete()
+    .eq("id", id).eq("user_id", currentUserId);
+  if (error) {
+    console.error("Error eliminando tarea personal:", error);
+    toast(`No se pudo eliminar la tarea: ${error.message}`, "error", 6000);
+    return;
+  }
+  delete tareasPersonales[id];
+  renderTareasPersonales();
+}
+
+function renderUsuariosAdmin() {
+  const container = $("#admin-user-list");
+  if (!container) return;
+  container.innerHTML = "";
+  if (!isAdmin) return;
+  if (!usuariosAdmin.length) {
+    container.innerHTML = '<p class="sidebar-empty">No hay usuarios registrados.</p>';
+    return;
+  }
+  usuariosAdmin.forEach(user => {
+    const card = document.createElement("article");
+    card.className = "ops-card admin-user";
+    const username = user.profile?.username || user.email || "Usuario";
+    const online = usuariosEnLinea.has(user.id);
+    const avatarUrl = user.profile?.avatar_path
+      ? supabase.storage.from("avatars").getPublicUrl(user.profile.avatar_path).data.publicUrl
+      : "";
+    card.innerHTML = `
+      <div class="admin-user-header"><div class="admin-user-identity">${avatarUrl ? `<img class="admin-avatar" src="${escapeAttr(avatarUrl)}" alt="">` : ""}<h4>${escapeHtml(username)}</h4></div><span class="user-presence${online ? " online" : ""}">${online ? "En línea" : "Desconectado"}</span></div>
+      <small>${escapeHtml(user.email || "")}</small>
+      <small>Último acceso: ${user.lastSignInAt ? escapeHtml(formatFechaHora(user.lastSignInAt)) : "Sin registro"}</small>`;
+    if (user.isAdmin) {
+      const adminLabel = document.createElement("strong");
+      adminLabel.textContent = "Administrador";
+      card.appendChild(adminLabel);
+    } else {
+      const scheduleLabel = document.createElement("label");
+      scheduleLabel.className = "permission-toggle";
+      const scheduleCheck = document.createElement("input");
+      scheduleCheck.type = "checkbox";
+      scheduleCheck.checked = Boolean(user.permissions?.can_manage_schedules);
+      scheduleCheck.dataset.permission = "schedules";
+      scheduleLabel.append(scheduleCheck, document.createTextNode("Puede ajustar horarios"));
+      const fullLabel = document.createElement("label");
+      fullLabel.className = "permission-toggle";
+      const fullCheck = document.createElement("input");
+      fullCheck.type = "checkbox";
+      fullCheck.checked = Boolean(user.permissions?.full_page_access);
+      fullCheck.dataset.permission = "full";
+      fullLabel.append(fullCheck, document.createTextNode("Puede editar toda la página"));
+      const save = document.createElement("button");
+      save.type = "button";
+      save.className = "btn btn-primary";
+      save.textContent = "Guardar permisos";
+      save.addEventListener("click", () => guardarPermisosUsuario(user.id, scheduleCheck.checked, fullCheck.checked));
+      card.append(scheduleLabel, fullLabel, save);
+    }
+    container.appendChild(card);
+  });
+}
+
+async function guardarPermisosUsuario(userId, canManageSchedules, fullPageAccess) {
+  const { data, error } = await supabase.functions.invoke("admin-users", {
+    body: { action: "permissions", userId, canManageSchedules, fullPageAccess }
+  });
+  if (error || data?.error) {
+    const message = data?.error || error.message;
+    console.error("Error guardando permisos:", message);
+    toast(`No se pudieron guardar los permisos: ${message}`, "error", 6000);
+    return;
+  }
+  toast("Permisos actualizados.", "success");
+  await cargarUsuariosAdmin();
+}
+
+function mostrarMensajePerfil(message, isError = false) {
+  const element = $("#profile-message");
+  element.textContent = message;
+  element.classList.toggle("error", isError);
+}
+
+async function guardarPerfil() {
+  const username = $("#profile-username").value.trim();
+  const newEmail = $("#profile-email").value.trim();
+  const password = $("#profile-password").value;
+  const passwordConfirm = $("#profile-password-confirm").value;
+  const file = $("#profile-avatar").files?.[0];
+  mostrarMensajePerfil("");
+  if (username.length > 60) {
+    mostrarMensajePerfil("El nombre de usuario no puede exceder 60 caracteres.", true);
+    return;
+  }
+  if (password && password !== passwordConfirm) {
+    mostrarMensajePerfil("Las contraseñas no coinciden.", true);
+    return;
+  }
+  if (password && password.length < 6) {
+    mostrarMensajePerfil("La contraseña debe tener al menos 6 caracteres.", true);
+    return;
+  }
+
+  try {
+    let avatarPath = currentProfile.avatar_path;
+    if (file) {
+      const extensionByType = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+      const extension = extensionByType[file.type];
+      if (!extension || file.size > 5 * 1024 * 1024) {
+        throw new Error("La foto debe ser JPG, PNG o WebP y pesar menos de 5 MB.");
+      }
+      const path = `${currentUserId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, {
+        contentType: file.type,
+        upsert: false
+      });
+      if (uploadError) throw uploadError;
+      avatarPath = path;
+    }
+
+    const { data: savedProfile, error: profileError } = await supabase.from("user_profiles")
+      .upsert({ id: currentUserId, username, avatar_path: avatarPath, updated_at: new Date().toISOString() })
+      .select("id, username, avatar_path").single();
+    if (profileError) throw profileError;
+    currentProfile = savedProfile;
+    $("#sidebar-username").textContent = username || currentSession.user.email;
+    $("#header-username").textContent = username || currentSession.user.email;
+    actualizarAvatarUI(avatarPath);
+    if (presenceChannel) {
+      await presenceChannel.track({ user_id: currentUserId, username: username || currentSession.user.email });
+    }
+
+    if (newEmail && newEmail.toLowerCase() !== (currentSession.user.email || "").toLowerCase()) {
+      const { error } = await supabase.auth.updateUser({ email: newEmail });
+      if (error) throw error;
+      $("#profile-email").value = "";
+      mostrarMensajePerfil("Perfil actualizado. Confirma el cambio de correo desde tu bandeja de entrada.");
+    }
+    if (password) {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+    }
+    $("#profile-password").value = "";
+    $("#profile-password-confirm").value = "";
+    $("#profile-avatar").value = "";
+    if (!newEmail) mostrarMensajePerfil("Perfil actualizado.");
+  } catch (error) {
+    console.error("Error actualizando perfil:", error);
+    mostrarMensajePerfil(`No se pudo actualizar el perfil: ${error.message}`, true);
+  }
+}
+
+/* =====================================================================
+   💬 10) COMENTARIOS
    ===================================================================== */
 function renderComentarios() {
   const ids = Object.keys(comentariosLocal).sort((a, b) => (comentariosLocal[a].creadoEn || 0) - (comentariosLocal[b].creadoEn || 0));
@@ -1512,7 +2876,7 @@ function renderComentarios() {
         <span class="comment-time">${formatFechaHora(c.creadoEn)}</span>
       </div>
       <div class="comment-text">${escapeHtml(c.texto || "")}</div>
-      <button class="remove" title="Eliminar comentario">✕</button>
+      <button class="remove" title="Eliminar comentario" ${puedeEditarTipo("comentario") ? "" : "disabled"}>✕</button>
     `;
     commentsList.appendChild(div);
     div.querySelector(".remove").addEventListener("click", () => {
@@ -1565,22 +2929,91 @@ $("#btn-reiniciar").addEventListener("click", (e) => { e.preventDefault(); reini
 $("#btn-add-team").addEventListener("click", (e) => { e.preventDefault(); agregarMiembro(); });
 $("#btn-add-temp").addEventListener("click", (e) => { e.preventDefault(); agregarTemporal(); });
 $("#btn-add-comment").addEventListener("click", (e) => { e.preventDefault(); agregarComentario(); });
+$("#btn-add-resource").addEventListener("click", (e) => { e.preventDefault(); agregarRecurso(); });
+$("#btn-add-assignment").addEventListener("click", agregarTareaAsignatura);
+$("#btn-share-assignments").addEventListener("click", compartirTareasAsignatura);
+$("#btn-add-bug").addEventListener("click", agregarReporteBug);
+$("#btn-add-schedule").addEventListener("click", agregarHorario);
+$("#btn-add-locker").addEventListener("click", agregarTaquillaEspecial);
+$("#btn-add-limit").addEventListener("click", agregarLimiteComision);
+$("#btn-add-personal").addEventListener("click", agregarTareaPersonal);
+$("#btn-save-profile").addEventListener("click", guardarPerfil);
+$("#btn-refresh-users").addEventListener("click", cargarUsuariosAdmin);
+$("#profile-avatar").addEventListener("change", () => {
+  const file = $("#profile-avatar").files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    $("#profile-preview-image").src = String(reader.result);
+    $("#profile-preview-image").hidden = false;
+    $("#profile-preview-placeholder").hidden = true;
+  });
+  reader.readAsDataURL(file);
+});
+$("#resource-title").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarRecurso(); }});
+$("#resource-url").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarRecurso(); }});
+$("#temp-horario").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }});
+$("#chuleta-text").addEventListener("input", guardarChuleta);
+$("#filtro-responsable").addEventListener("change", (e) => cambiarFiltroResponsable(e.target.value));
+$("#filtro-sidebar").addEventListener("change", (e) => cambiarFiltroResponsable(e.target.value));
 
 $("#team-nombre").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }});
 $("#team-rol").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }});
 $("#temp-texto").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }});
 $("#temp-asignado").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }});
+$("#btn-open-sidebar").addEventListener("click", openSidebar);
+$("#btn-close-sidebar").addEventListener("click", closeSidebar);
+sidebarOverlay.addEventListener("click", closeSidebar);
+document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
+  button.addEventListener("click", () => cambiarPestanaSidebar(button.dataset.sidebarTab));
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeSidebar();
+});
 
 $("#team-list").addEventListener("click", (e) => {
   const btn = e.target.closest(".remove");
   if (btn) quitarMiembro(btn.dataset.id);
 });
 
+function openSidebar() {
+  sidebar.classList.add("is-open");
+  sidebar.setAttribute("aria-hidden", "false");
+  sidebarOverlay.hidden = false;
+  document.body.classList.add("sidebar-open");
+  $("#btn-close-sidebar").focus();
+}
+
+function closeSidebar() {
+  if (!sidebar) return;
+  sidebar.classList.remove("is-open");
+  sidebar.setAttribute("aria-hidden", "true");
+  sidebarOverlay.hidden = true;
+  document.body.classList.remove("sidebar-open");
+}
+
+function cambiarPestanaSidebar(tab) {
+  if (tab === "admin" && !isAdmin) {
+    toast("Solo el administrador puede ver esta sección.", "warning");
+    return;
+  }
+  document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
+    const active = button.dataset.sidebarTab === tab;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll("[data-sidebar-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.sidebarPanel !== tab;
+  });
+}
+
 const selModo = $("#reinicio-modo");
 selModo.value = modoReinicio;
 selModo.addEventListener("change", () => {
   modoReinicio = selModo.value;
   localStorage.setItem("checklist_modo_reinicio", modoReinicio);
+  lastAutomaticReset = obtenerClaveReinicio(new Date());
+  tickReloj();
   toast("Modo de reinicio: " + modoReinicio, "info");
 });
 
@@ -1593,13 +3026,19 @@ selModo.addEventListener("change", () => {
 /* =====================================================================
    🏁 12) ARRANQUE
    ===================================================================== */
-inicializarTema();
 document.addEventListener("DOMContentLoaded", () => {
+  inicializarTema();
   const hoy = new Date().toISOString().slice(0, 10);
   if (!$("#fecha-creacion").value) $("#fecha-creacion").value = hoy;
-  initSupabase();
+  inicializarAuth().catch(error => {
+    console.error("Error inicializando la autenticación:", error);
+    mostrarErrorAuth(error.message || "No se pudo conectar con Supabase Auth.");
+  });
+  cambiarPestanaSidebar("assignments");
+  cambiarFiltroResponsable(filtroResponsable);
   tickReloj();
 });
+
 </script>
 </body>
 </html>
