@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Checklist Colaborativo en Tiempo Real</title>
+<title>Checklist Colaborativo en Tiempo Real (Supabase)</title>
 <style>
   :root {
     --primary: #2563eb;
@@ -21,8 +21,8 @@
     --input-bg: #ffffff;
     --thead-bg: #f1f5f9;
     --row-hover: #f8fafc;
-    --header-grad-1: #2563eb;
-    --header-grad-2: #1e40af;
+    --header-grad-1: #3ECF8E; /* Verde Supabase */
+    --header-grad-2: #249361;
     --progress-track: #e2e8f0;
     --toast-bg: #1e293b;
     --accent-soft: #eff6ff;
@@ -37,7 +37,7 @@
     --input-bg: #273449;
     --thead-bg: #0f172a;
     --row-hover: #273449;
-    --header-grad-1: #1e40af;
+    --header-grad-1: #249361;
     --header-grad-2: #0f172a;
     --progress-track: #334155;
     --toast-bg: #0f172a;
@@ -69,7 +69,6 @@
     transition: background 0.3s;
   }
 
-  /* ---------- HEADER ---------- */
   .checklist-header {
     background: linear-gradient(135deg, var(--header-grad-1) 0%, var(--header-grad-2) 100%);
     color: #fff;
@@ -167,7 +166,6 @@
   .theme-toggle:hover { background: rgba(255,255,255,0.3); }
   .theme-toggle:active { transform: scale(0.95); }
 
-  /* ---------- META INFO ---------- */
   .meta-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -204,7 +202,6 @@
     box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
   }
 
-  /* ---------- SECTION TITLE ---------- */
   .section-title {
     font-size: 1rem;
     font-weight: 700;
@@ -217,7 +214,6 @@
     margin-bottom: 0.85rem;
   }
 
-  /* ---------- TOOLBAR ---------- */
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -258,8 +254,6 @@
   .btn-danger { background: var(--card); color: var(--danger); border: 1.5px solid var(--border); }
   .btn-danger:hover { background: rgba(220,38,38,0.08); border-color: var(--danger); }
 
-  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
-
   .toolbar-right {
     margin-left: auto;
     display: flex;
@@ -281,7 +275,6 @@
     background: var(--input-bg);
   }
 
-  /* ---------- TEAM SECTION ---------- */
   .team-section { padding: 1.75rem 2.5rem 0.5rem; }
 
   .team-header {
@@ -367,7 +360,6 @@
     font-style: italic;
   }
 
-  /* ---------- TABLE ---------- */
   .table-wrapper {
     padding: 2rem 2.5rem 1rem;
     overflow-x: auto;
@@ -443,7 +435,6 @@
   }
 
   .estado-select { min-width: 130px; }
-
   .delete-cell { width: 44px; text-align: center; }
 
   .btn-del {
@@ -465,7 +456,6 @@
     font-size: 0.95rem;
   }
 
-  /* ---------- PROGRESS ---------- */
   .progress-bar-wrapper { padding: 0 2.5rem 1.5rem; }
 
   .progress-label {
@@ -493,7 +483,6 @@
     transition: width 0.4s ease;
   }
 
-  /* ---------- NOTES / SIGN ---------- */
   .notes-section { padding: 0 2.5rem 2rem; }
 
   .notes-section label {
@@ -564,7 +553,6 @@
     box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
   }
 
-  /* ---------- TEMPORAL TASKS ---------- */
   .temporal-section {
     padding: 1.75rem 2.5rem;
     border-top: 1px solid var(--border);
@@ -678,7 +666,6 @@
     font-style: italic;
   }
 
-  /* ---------- COMMENTS ---------- */
   .comments-section {
     padding: 1.75rem 2.5rem 2.5rem;
     border-top: 1px solid var(--border);
@@ -785,7 +772,6 @@
     font-style: italic;
   }
 
-  /* ---------- TOAST ---------- */
   .toast-container {
     position: fixed;
     bottom: 20px;
@@ -817,7 +803,6 @@
     to { transform: translateX(0); opacity: 1; }
   }
 
-  /* ---------- RESPONSIVE ---------- */
   @media (max-width: 768px) {
     body { padding: 1rem 0.5rem; }
     .checklist-header { padding: 1.5rem 1.25rem; flex-direction: column; align-items: flex-start; }
@@ -849,11 +834,10 @@
 
 <div class="checklist-container">
 
-  <!-- HEADER -->
   <header class="checklist-header">
     <div>
       <h1>Checklist Colaborativo</h1>
-      <p class="subtitle">Tiempo real · Equipo · Tareas temporales · Comentarios</p>
+      <p class="subtitle">Supabase Realtime · Equipo · Tareas temporales</p>
     </div>
     <div class="header-status">
       <div class="status-badge">
@@ -868,7 +852,6 @@
     </div>
   </header>
 
-  <!-- META INFO -->
   <section class="meta-grid">
     <div class="field">
       <label for="titulo">Título del checklist</label>
@@ -898,7 +881,6 @@
     </div>
   </section>
 
-  <!-- TEAM -->
   <section class="team-section">
     <div class="team-header">
       <h2 class="section-title">👥 Equipo / Grupo</h2>
@@ -913,7 +895,6 @@
     </div>
   </section>
 
-  <!-- TOOLBAR -->
   <div class="toolbar">
     <button class="btn btn-primary" id="btn-agregar" type="button">➕ Agregar tarea</button>
     <button class="btn btn-success" id="btn-marcar" type="button">✅ Marcar todo</button>
@@ -930,7 +911,6 @@
     </div>
   </div>
 
-  <!-- TABLE -->
   <div class="table-wrapper">
     <table id="tabla-checklist">
       <thead>
@@ -951,7 +931,6 @@
     <div class="empty-state" id="empty-state">No hay tareas aún. Usa “Agregar tarea” para comenzar.</div>
   </div>
 
-  <!-- PROGRESS -->
   <div class="progress-bar-wrapper">
     <div class="progress-label">
       <span>Progreso</span>
@@ -962,7 +941,6 @@
     </div>
   </div>
 
-  <!-- TEMPORAL TASKS -->
   <section class="temporal-section">
     <div class="temporal-header">
       <h2 class="section-title">⏱️ Tareas Temporales</h2>
@@ -978,7 +956,6 @@
     </div>
   </section>
 
-  <!-- COMMENTS -->
   <section class="comments-section">
     <div class="temporal-header">
       <h2 class="section-title">💬 Comentarios del Equipo</h2>
@@ -986,7 +963,7 @@
     </div>
     <div class="comment-form">
       <input type="text" id="comment-autor" class="autor" placeholder="Tu nombre" list="lista-miembros">
-      <textarea id="comment-texto" placeholder="Escribe un comentario para el equipo..."></textarea>
+      <textarea id="comment-texto" placeholder="Escribe un comentario..."></textarea>
       <button class="btn btn-primary" id="btn-add-comment" type="button">💬 Publicar</button>
     </div>
     <div class="comments-list" id="comments-list">
@@ -994,13 +971,11 @@
     </div>
   </section>
 
-  <!-- NOTES -->
   <section class="notes-section">
     <label for="notas">Notas y comentarios finales</label>
     <textarea id="notas" placeholder="Escribe aquí observaciones generales, bloqueos o acuerdos..."></textarea>
   </section>
 
-  <!-- SIGN -->
   <section class="sign-section">
     <div class="sign-box">
       <div class="sign-label">Revisado por</div>
@@ -1018,65 +993,34 @@
 
 </div>
 
-<!-- Datalist global para responsables -->
 <datalist id="lista-miembros"></datalist>
-
 <div class="toast-container" id="toast-container"></div>
 
 <script type="module">
 /* =====================================================================
-   🔥 1) CONFIGURACIÓN DE FIREBASE
+   🟢 1) CONFIGURACIÓN DE SUPABASE
+   ---------------------------------------------------------------------
+   Pega aquí tus credenciales. Las encuentras en:
+   Tu proyecto de Supabase → Settings (⚙️) → API.
    ===================================================================== */
-const firebaseConfig = {
-  apiKey:            "TU_API_KEY_AQUI",
-  authDomain:        "TU_PROYECTO.firebaseapp.com",
-  databaseURL:       "https://TU_PROYECTO-default-rtdb.firebaseio.com",
-  projectId:         "TU_PROYECTO",
-  storageBucket:     "TU_PROYECTO.appspot.com",
-  messagingSenderId: "TU_SENDER_ID",
-  appId:             "TU_APP_ID"
-};
+const SUPABASE_URL = "https://ylhpujoilxvddzrnxhhq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_7xkvO6R7_BvUNezUdMn-9A_RzkfD_wo";
 
-/* =====================================================================
-   📦 2) IMPORTS MODULARES
-   ===================================================================== */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getDatabase, ref, onValue, set, update, push, remove
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-/* =====================================================================
-   🧠 3) CONSTANTES Y ESTADO
-   ===================================================================== */
-const RUTA_TAREAS     = "checklist/tareas";
-const RUTA_META       = "checklist/meta";
-const RUTA_REINICIO   = "checklist/reinicio";
-const RUTA_EQUIPO     = "checklist/equipo";
-const RUTA_TEMPORALES = "checklist/temporales";
-const RUTA_COMENTARIOS= "checklist/comentarios";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const KEY_MODO = "checklist_modo_reinicio";
-const KEY_TEMA = "checklist_tema";
-
-let db          = null;
-let tareasRef   = null;
-let metaRef     = null;
-let reinicioRef = null;
-let equipoRef   = null;
-let temporalesRef = null;
-let comentariosRef = null;
+const TABLE = 'checklist_data'; // Nombre de la tabla que crearemos
 
 let tareasLocales   = {};
 let equipoLocal     = {};
 let temporalesLocal = {};
 let comentariosLocal= {};
 let escribiendo     = {};
-let modoReinicio    = localStorage.getItem(KEY_MODO) || "24h";
+let modoReinicio    = localStorage.getItem("checklist_modo_reinicio") || "24h";
 let ultimoReinicioAplicado = 0;
+let isConnected = false;
 
-/* =====================================================================
-   🧰 4) DOM
-   ===================================================================== */
 const $ = (sel) => document.querySelector(sel);
 const tbody          = $("#tbody-checklist");
 const emptyState     = $("#empty-state");
@@ -1093,67 +1037,41 @@ const temporalCount  = $("#temporal-count");
 const commentsList   = $("#comments-list");
 const commentsCount  = $("#comments-count");
 
-/* =====================================================================
-   🧰 5) UTILIDADES
-   ===================================================================== */
 function toast(msg, type = "info", ms = 3000) {
   const c = $("#toast-container");
   const el = document.createElement("div");
   el.className = `toast ${type}`;
   el.textContent = msg;
   c.appendChild(el);
-  setTimeout(() => {
-    el.style.opacity = "0";
-    el.style.transition = "opacity .3s";
-    setTimeout(() => el.remove(), 300);
-  }, ms);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(() => el.remove(), 300); }, ms);
 }
 
 function setStatus(online) {
+  isConnected = online;
   statusDot.classList.toggle("online", online);
   statusDot.classList.toggle("offline", !online);
-  statusText.textContent = online ? "Conectado en tiempo real" : "Desconectado";
+  statusText.textContent = online ? "Conectado a Supabase" : "Desconectado";
 }
 
-function escapeAttr(s) {
-  return String(s).replace(/"/g, "&quot;").replace(/</g, "&lt;");
-}
-
+function escapeAttr(s) { return String(s).replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
 function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-
 function pad(n) { return String(n).padStart(2, "0"); }
-
-function formatHora(ts) {
-  if (!ts) return "";
-  const d = new Date(ts);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function formatFechaHora(ts) {
-  if (!ts) return "";
-  const d = new Date(ts);
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+function formatHora(ts) { if (!ts) return ""; const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function formatFechaHora(ts) { if (!ts) return ""; const d = new Date(ts); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 
 /* =====================================================================
-   🎨 6) TEMA
+   🎨 2) TEMA
    ===================================================================== */
 function aplicarTema(tema) {
   document.body.classList.toggle("dark", tema === "dark");
   const btn = $("#theme-toggle");
   if (btn) btn.textContent = tema === "dark" ? "☀️" : "🌙";
-  localStorage.setItem(KEY_TEMA, tema);
+  localStorage.setItem("checklist_tema", tema);
 }
-
 function inicializarTema() {
-  const tema = localStorage.getItem(KEY_TEMA) || "light";
-  aplicarTema(tema);
+  aplicarTema(localStorage.getItem("checklist_tema") || "light");
   $("#theme-toggle").addEventListener("click", () => {
     const actual = document.body.classList.contains("dark") ? "dark" : "light";
     aplicarTema(actual === "dark" ? "light" : "dark");
@@ -1161,132 +1079,120 @@ function inicializarTema() {
 }
 
 /* =====================================================================
-   🚀 7) FIREBASE
+   🚀 3) CONEXIÓN A SUPABASE Y SINCRONIZACIÓN
    ===================================================================== */
-function initFirebase() {
-  if (firebaseConfig.apiKey === "TU_API_KEY_AQUI") {
-    toast("⚠️ Configura tus credenciales de Firebase en el script.", "warning", 6000);
+async function initSupabase() {
+  if (SUPABASE_URL === "TU_URL_DE_SUPABASE_AQUI") {
+    toast("⚠️ Configura tus credenciales de Supabase en el código.", "warning", 6000);
     setStatus(false);
-    initLocalFallback();
     return;
   }
+
   try {
-    const app = initializeApp(firebaseConfig);
-    db = getDatabase(app);
-    tareasRef      = ref(db, RUTA_TAREAS);
-    metaRef        = ref(db, RUTA_META);
-    reinicioRef    = ref(db, RUTA_REINICIO);
-    equipoRef      = ref(db, RUTA_EQUIPO);
-    temporalesRef  = ref(db, RUTA_TEMPORALES);
-    comentariosRef = ref(db, RUTA_COMENTARIOS);
+    // 1. Cargar datos iniciales
+    const { data, error } = await supabase.from(TABLE).select('*');
+    if (error) throw error;
 
-    const connectedRef = ref(db, ".info/connected");
-    onValue(connectedRef, (snap) => setStatus(snap.val() === true));
-
-    onValue(tareasRef, (snap) => {
-      tareasLocales = snap.val() || {};
-      renderTareas();
-      actualizarProgresoLocal();
-    });
-
-    onValue(metaRef, (snap) => {
-      const m = snap.val() || {};
-      if (m.titulo !== undefined)        $("#titulo").value = m.titulo;
-      if (m.responsable !== undefined)   $("#responsable").value = m.responsable;
-      if (m.fechaCreacion !== undefined) $("#fecha-creacion").value = m.fechaCreacion;
-      if (m.fechaLimite !== undefined)   $("#fecha-limite").value = m.fechaLimite;
-      if (m.categoria !== undefined)     $("#categoria").value = m.categoria;
-      if (m.notas !== undefined)         $("#notas").value = m.notas;
-      if (m.revisadoPor !== undefined)   $("#revisado-por").value = m.revisadoPor;
-      if (m.firma !== undefined)         $("#firma").value = m.firma;
-      if (m.fechaFirma !== undefined)    $("#fecha-firma").value = m.fechaFirma;
-    });
-
-    onValue(equipoRef, (snap) => {
-      equipoLocal = snap.val() || {};
-      renderEquipo();
-    });
-
-    onValue(temporalesRef, (snap) => {
-      temporalesLocal = snap.val() || {};
-      renderTemporales();
-    });
-
-    onValue(comentariosRef, (snap) => {
-      comentariosLocal = snap.val() || {};
-      renderComentarios();
-    });
-
-    onValue(reinicioRef, (snap) => {
-      const data = snap.val();
-      if (!data) return;
-      if (data.ultimoReinicio && data.ultimoReinicio !== ultimoReinicioAplicado) {
-        ultimoReinicioAplicado = data.ultimoReinicio;
-        aplicarReinicioVisual();
-        toast("🔄 Reinicio sincronizado desde otro usuario.", "info");
+    data.forEach(row => {
+      if (row.tipo === 'tarea') tareasLocales[row.id] = row.datos;
+      if (row.tipo === 'equipo') equipoLocal[row.id] = row.datos;
+      if (row.tipo === 'temporal') temporalesLocal[row.id] = row.datos;
+      if (row.tipo === 'comentario') comentariosLocal[row.id] = row.datos;
+      if (row.tipo === 'meta') {
+        const m = row.datos;
+        if (m.titulo !== undefined) $("#titulo").value = m.titulo;
+        if (m.responsable !== undefined) $("#responsable").value = m.responsable;
+        if (m.fechaCreacion !== undefined) $("#fecha-creacion").value = m.fechaCreacion;
+        if (m.fechaLimite !== undefined) $("#fecha-limite").value = m.fechaLimite;
+        if (m.categoria !== undefined) $("#categoria").value = m.categoria;
+        if (m.notas !== undefined) $("#notas").value = m.notas;
+        if (m.revisadoPor !== undefined) $("#revisado-por").value = m.revisadoPor;
+        if (m.firma !== undefined) $("#firma").value = m.firma;
+        if (m.fechaFirma !== undefined) $("#fecha-firma").value = m.fechaFirma;
+      }
+      if (row.tipo === 'reinicio') {
+        ultimoReinicioAplicado = row.datos.ultimoReinicio;
       }
     });
-  } catch (e) {
-    console.error(e);
-    toast("Error al inicializar Firebase: " + e.message, "error", 6000);
-    setStatus(false);
-    initLocalFallback();
-  }
-}
 
-/* =====================================================================
-   💾 8) RESPALDO LOCAL
-   ===================================================================== */
-function initLocalFallback() {
-  try {
-    tareasLocales    = JSON.parse(localStorage.getItem("checklist_tareas") || "{}");
-    equipoLocal      = JSON.parse(localStorage.getItem("checklist_equipo") || "{}");
-    temporalesLocal  = JSON.parse(localStorage.getItem("checklist_temporales") || "{}");
-    comentariosLocal = JSON.parse(localStorage.getItem("checklist_comentarios") || "{}");
-    const m = JSON.parse(localStorage.getItem("checklist_meta") || "{}");
-    const map = {
-      titulo: "#titulo", responsable: "#responsable",
-      fechaCreacion: "#fecha-creacion", fechaLimite: "#fecha-limite",
-      categoria: "#categoria", notas: "#notas",
-      revisadoPor: "#revisado-por", firma: "#firma", fechaFirma: "#fecha-firma"
-    };
-    Object.keys(m).forEach(k => {
-      if (m[k] !== undefined && map[k]) $(map[k]).value = m[k];
-    });
     renderTareas();
     renderEquipo();
     renderTemporales();
     renderComentarios();
     actualizarProgresoLocal();
-  } catch (e) { console.error(e); }
+    setStatus(true);
+
+    // 2. Suscripción a cambios en Tiempo Real
+    supabase.channel('custom-all-channel')
+      .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, payload => {
+        const { eventType, new: newRow, old: oldRow } = payload;
+        
+        if (eventType === 'DELETE') {
+          // Como no tenemos el ID real, recargamos todo para mayor seguridad
+          window.location.reload(); 
+          return;
+        }
+
+        const row = newRow;
+        if (row.tipo === 'tarea') tareasLocales[row.id] = row.datos;
+        if (row.tipo === 'equipo') equipoLocal[row.id] = row.datos;
+        if (row.tipo === 'temporal') temporalesLocal[row.id] = row.datos;
+        if (row.tipo === 'comentario') comentariosLocal[row.id] = row.datos;
+        
+        if (row.tipo === 'meta') {
+          const m = row.datos;
+          // Evitar sobreescribir si el usuario está escribiendo (opcional por simplicidad)
+          if (document.activeElement.id !== 'titulo' && m.titulo !== undefined) $("#titulo").value = m.titulo;
+          if (document.activeElement.id !== 'responsable' && m.responsable !== undefined) $("#responsable").value = m.responsable;
+          if (document.activeElement.id !== 'notas' && m.notas !== undefined) $("#notas").value = m.notas;
+          // ... otros campos meta
+        }
+
+        if (row.tipo === 'reinicio') {
+          if (row.datos.ultimoReinicio > ultimoReinicioAplicado) {
+            ultimoReinicioAplicado = row.datos.ultimoReinicio;
+            aplicarReinicioVisual();
+            toast("🔄 Reinicio sincronizado.", "info");
+          }
+        }
+
+        renderTareas();
+        renderEquipo();
+        renderTemporales();
+        renderComentarios();
+        actualizarProgresoLocal();
+
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') setStatus(true);
+      });
+
+  } catch (e) {
+    console.error(e);
+    toast("Error al conectar con Supabase: " + e.message, "error", 6000);
+    setStatus(false);
+  }
 }
 
-function guardarLocal() {
-  if (db) return;
-  localStorage.setItem("checklist_tareas", JSON.stringify(tareasLocales));
-  localStorage.setItem("checklist_equipo", JSON.stringify(equipoLocal));
-  localStorage.setItem("checklist_temporales", JSON.stringify(temporalesLocal));
-  localStorage.setItem("checklist_comentarios", JSON.stringify(comentariosLocal));
-  localStorage.setItem("checklist_meta", JSON.stringify({
-    titulo: $("#titulo").value,
-    responsable: $("#responsable").value,
-    fechaCreacion: $("#fecha-creacion").value,
-    fechaLimite: $("#fecha-limite").value,
-    categoria: $("#categoria").value,
-    notas: $("#notas").value,
-    revisadoPor: $("#revisado-por").value,
-    firma: $("#firma").value,
-    fechaFirma: $("#fecha-firma").value
-  }));
+// Función genérica para guardar en Supabase
+async function guardarEnDB(tipo, id, datos) {
+  if (!isConnected) return; // Si no hay internet o config, no hace nada
+  const { error } = await supabase.from(TABLE).upsert({ id: `${tipo}_${id}`, tipo, datos });
+  if (error) console.error("Error guardando:", error);
+}
+
+async function borrarDeDB(tipo, id) {
+  if (!isConnected) return;
+  const { error } = await supabase.from(TABLE).delete().eq('id', `${tipo}_${id}`);
+  if (error) console.error("Error borrando:", error);
 }
 
 /* =====================================================================
-   👥 9) EQUIPO
+   👥 4) EQUIPO
    ===================================================================== */
 function renderEquipo() {
   const ids = Object.keys(equipoLocal);
   teamList.innerHTML = "";
-
   if (!ids.length) {
     teamList.innerHTML = '<span class="team-empty">Aún no hay miembros en el equipo.</span>';
   } else {
@@ -1303,7 +1209,6 @@ function renderEquipo() {
     });
   }
 
-  // Actualizar datalist
   listaMiembros.innerHTML = "";
   ids.forEach(id => {
     const m = equipoLocal[id];
@@ -1313,7 +1218,6 @@ function renderEquipo() {
     listaMiembros.appendChild(op);
   });
 
-  // Refrescar datalists de filas
   document.querySelectorAll(".responsable, .tarea, #responsable, #temp-asignado, #temp-texto, #comment-autor, #revisado-por").forEach(inp => {
     inp.setAttribute("list", "lista-miembros");
   });
@@ -1324,18 +1228,12 @@ async function agregarMiembro() {
   const rol    = $("#team-rol").value.trim();
   if (!nombre) { toast("Escribe el nombre del miembro.", "warning"); return; }
 
+  const id = Date.now().toString();
   const nuevo = { nombre, rol, creadoEn: Date.now() };
-
-  if (db) {
-    const nuevaRef = push(equipoRef);
-    await set(nuevaRef, nuevo);
-  } else {
-    const id = "team_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    equipoLocal[id] = nuevo;
-    guardarLocal();
-    renderEquipo();
-  }
-
+  equipoLocal[id] = nuevo;
+  renderEquipo();
+  guardarEnDB('equipo', id, nuevo);
+  
   $("#team-nombre").value = "";
   $("#team-rol").value = "";
   $("#team-nombre").focus();
@@ -1343,22 +1241,16 @@ async function agregarMiembro() {
 
 async function quitarMiembro(id) {
   if (!confirm("¿Quitar a este miembro del equipo?")) return;
-  if (db) remove(ref(db, `${RUTA_EQUIPO}/${id}`));
-  else {
-    delete equipoLocal[id];
-    guardarLocal();
-    renderEquipo();
-  }
+  delete equipoLocal[id];
+  renderEquipo();
+  borrarDeDB('equipo', id);
 }
 
 /* =====================================================================
-   🖼️ 10) RENDER TAREAS
+   🖼️ 5) TAREAS
    ===================================================================== */
 function renderTareas() {
-  const ids = Object.keys(tareasLocales).sort((a, b) => {
-    return (tareasLocales[a].creadoEn || 0) - (tareasLocales[b].creadoEn || 0);
-  });
-
+  const ids = Object.keys(tareasLocales).sort((a, b) => (tareasLocales[a].creadoEn || 0) - (tareasLocales[b].creadoEn || 0));
   tbody.innerHTML = "";
   emptyState.style.display = ids.length ? "none" : "block";
 
@@ -1368,9 +1260,7 @@ function renderTareas() {
     tr.dataset.id = id;
     tr.innerHTML = `
       <td class="row-num">${idx + 1}</td>
-      <td class="check-cell">
-        <input type="checkbox" class="chk-completado" ${t.completado ? "checked" : ""}>
-      </td>
+      <td class="check-cell"><input type="checkbox" class="chk-completado" ${t.completado ? "checked" : ""}></td>
       <td><input type="text" class="tarea" list="lista-miembros" value="${escapeAttr(t.tarea || "")}" placeholder="Describe la tarea..."></td>
       <td>
         <select class="prioridad">
@@ -1396,9 +1286,6 @@ function renderTareas() {
   });
 }
 
-/* =====================================================================
-   🔗 11) EVENTOS POR FILA
-   ===================================================================== */
 function enlazarFila(tr, id) {
   const chk       = tr.querySelector(".chk-completado");
   const inpTarea  = tr.querySelector(".tarea");
@@ -1413,12 +1300,9 @@ function enlazarFila(tr, id) {
     const key = `${id}.${campo}`;
     if (escribiendo[key]) clearTimeout(escribiendo[key]);
     const commit = () => {
-      if (db) update(ref(db, `${RUTA_TAREAS}/${id}`), { [campo]: valor });
-      else {
-        if (!tareasLocales[id]) tareasLocales[id] = {};
-        tareasLocales[id][campo] = valor;
-        guardarLocal();
-      }
+      if (!tareasLocales[id]) tareasLocales[id] = {};
+      tareasLocales[id][campo] = valor;
+      guardarEnDB('tarea', id, tareasLocales[id]);
     };
     if (inmediato) commit();
     else escribiendo[key] = setTimeout(commit, 350);
@@ -1448,71 +1332,48 @@ function enlazarFila(tr, id) {
 
   btnDel.addEventListener("click", () => {
     if (!confirm("¿Eliminar esta tarea para todos?")) return;
-    if (db) remove(ref(db, `${RUTA_TAREAS}/${id}`));
-    else {
-      delete tareasLocales[id];
-      guardarLocal();
-      renderTareas();
-      actualizarProgresoLocal();
-    }
+    delete tareasLocales[id];
+    renderTareas();
+    actualizarProgresoLocal();
+    borrarDeDB('tarea', id);
   });
 }
 
-/* =====================================================================
-   ➕ 12) ACCIONES PRINCIPALES
-   ===================================================================== */
 async function agregarFila() {
-  const nueva = {
-    tarea: "", prioridad: "media", responsable: "", fecha: "",
-    estado: "pendiente", completado: false, observaciones: "",
-    creadoEn: Date.now()
-  };
-  if (db) {
-    const nuevaRef = push(tareasRef);
-    await set(nuevaRef, nueva);
-  } else {
-    const id = "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    tareasLocales[id] = nueva;
-    guardarLocal();
-    renderTareas();
-    actualizarProgresoLocal();
-  }
+  const id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
+  const nueva = { tarea: "", prioridad: "media", responsable: "", fecha: "", estado: "pendiente", completado: false, observaciones: "", creadoEn: Date.now() };
+  tareasLocales[id] = nueva;
+  renderTareas();
+  actualizarProgresoLocal();
+  guardarEnDB('tarea', id, nueva);
 }
 
 async function marcarTodo() {
   const ids = Object.keys(tareasLocales);
   if (!ids.length) return;
-  if (db) {
-    const updates = {};
-    ids.forEach(id => {
-      updates[`${RUTA_TAREAS}/${id}/completado`] = true;
-      updates[`${RUTA_TAREAS}/${id}/estado`]     = "completado";
-    });
-    await update(ref(db), updates);
-  } else {
-    ids.forEach(id => { tareasLocales[id].completado = true; tareasLocales[id].estado = "completado"; });
-    guardarLocal(); renderTareas(); actualizarProgresoLocal();
-  }
+  ids.forEach(id => {
+    tareasLocales[id].completado = true;
+    tareasLocales[id].estado = "completado";
+    guardarEnDB('tarea', id, tareasLocales[id]);
+  });
+  renderTareas();
+  actualizarProgresoLocal();
 }
 
 async function desmarcarTodo() {
   const ids = Object.keys(tareasLocales);
   if (!ids.length) return;
-  if (db) {
-    const updates = {};
-    ids.forEach(id => {
-      updates[`${RUTA_TAREAS}/${id}/completado`] = false;
-      updates[`${RUTA_TAREAS}/${id}/estado`]     = "pendiente";
-    });
-    await update(ref(db), updates);
-  } else {
-    ids.forEach(id => { tareasLocales[id].completado = false; tareasLocales[id].estado = "pendiente"; });
-    guardarLocal(); renderTareas(); actualizarProgresoLocal();
-  }
+  ids.forEach(id => {
+    tareasLocales[id].completado = false;
+    tareasLocales[id].estado = "pendiente";
+    guardarEnDB('tarea', id, tareasLocales[id]);
+  });
+  renderTareas();
+  actualizarProgresoLocal();
 }
 
 /* =====================================================================
-   🔁 13) REINICIO (solo desmarca checks, conserva tareas)
+   🔁 6) REINICIO
    ===================================================================== */
 function aplicarReinicioVisual() {
   Object.keys(tareasLocales).forEach(id => {
@@ -1525,34 +1386,29 @@ function aplicarReinicioVisual() {
 }
 
 async function ejecutarReinicio() {
-  if (db) {
-    const marca = Date.now();
-    await update(reinicioRef, { ultimoReinicio: marca });
-    const updates = {};
-    Object.keys(tareasLocales).forEach(id => {
-      updates[`${RUTA_TAREAS}/${id}/completado`] = false;
-      updates[`${RUTA_TAREAS}/${id}/estado`]     = "pendiente";
-    });
-    if (Object.keys(updates).length) await update(ref(db), updates);
-  } else {
-    Object.keys(tareasLocales).forEach(id => {
-      tareasLocales[id].completado = false;
-      tareasLocales[id].estado = "pendiente";
-    });
-    guardarLocal();
-    renderTareas();
-    actualizarProgresoLocal();
-  }
+  const marca = Date.now();
+  ultimoReinicioAplicado = marca;
+  
+  Object.keys(tareasLocales).forEach(id => {
+    tareasLocales[id].completado = false;
+    tareasLocales[id].estado = "pendiente";
+    guardarEnDB('tarea', id, tareasLocales[id]);
+  });
+  
+  guardarEnDB('reinicio', 'global', { ultimoReinicio: marca });
+  
+  renderTareas();
+  actualizarProgresoLocal();
   toast("🔁 Checks reiniciados. Las tareas se conservan.", "success");
 }
 
 async function reiniciarAhora() {
-  if (!confirm("¿Desmarcar todos los checks ahora? Las tareas se conservan.")) return;
+  if (!confirm("¿Desmarcar todos los checks ahora?")) return;
   await ejecutarReinicio();
 }
 
 /* =====================================================================
-   📊 14) PROGRESO
+   📊 7) PROGRESO Y RELOJ
    ===================================================================== */
 function actualizarProgresoLocal() {
   const total = Object.keys(tareasLocales).length;
@@ -1562,54 +1418,35 @@ function actualizarProgresoLocal() {
   progressText.textContent = `${comp} / ${total} completadas (${pct}%)`;
 }
 
-/* =====================================================================
-   ⏰ 15) RELOJ Y CUENTA REGRESIVA
-   ===================================================================== */
 function tickReloj() {
   const now = new Date();
   clockTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-
   let next;
   if (modoReinicio === "1h") {
-    next = new Date(now);
-    next.setHours(now.getHours() + 1, 0, 0, 0);
+    next = new Date(now); next.setHours(now.getHours() + 1, 0, 0, 0);
     if (next <= now) next.setHours(now.getHours() + 2, 0, 0, 0);
   } else if (modoReinicio === "24h") {
-    next = new Date(now);
-    next.setDate(now.getDate() + 1);
-    next.setHours(0, 0, 0, 0);
+    next = new Date(now); next.setDate(now.getDate() + 1); next.setHours(0, 0, 0, 0);
   } else {
-    clockCd.textContent = "Reinicio manual";
-    return;
+    clockCd.textContent = "Reinicio manual"; return;
   }
-
   const diff = next - now;
   const h = Math.floor(diff / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
   const s = Math.floor((diff % 60000) / 1000);
   clockCd.textContent = `Reinicio en ${pad(h)}:${pad(m)}:${pad(s)}`;
-
-  if (diff <= 1000 && diff >= 0) ejecutarReinicio();
+  if (diff <= 1000 && diff >= 0 && isConnected) ejecutarReinicio();
 }
-
 setInterval(tickReloj, 1000);
 
 /* =====================================================================
-   ⏱️ 16) TAREAS TEMPORALES
+   ⏱️ 8) TAREAS TEMPORALES
    ===================================================================== */
 function renderTemporales() {
-  const ids = Object.keys(temporalesLocal).sort((a, b) => {
-    return (temporalesLocal[a].creadoEn || 0) - (temporalesLocal[b].creadoEn || 0);
-  });
-
+  const ids = Object.keys(temporalesLocal).sort((a, b) => (temporalesLocal[a].creadoEn || 0) - (temporalesLocal[b].creadoEn || 0));
   temporalList.innerHTML = "";
   temporalCount.textContent = `${ids.length} tarea${ids.length === 1 ? "" : "s"}`;
-
-  if (!ids.length) {
-    temporalList.innerHTML = '<div class="temporal-empty">Aún no hay tareas temporales.</div>';
-    return;
-  }
-
+  if (!ids.length) { temporalList.innerHTML = '<div class="temporal-empty">Aún no hay tareas temporales.</div>'; return; }
   ids.forEach(id => {
     const t = temporalesLocal[id];
     const div = document.createElement("div");
@@ -1625,32 +1462,20 @@ function renderTemporales() {
       </div>
     `;
     temporalList.appendChild(div);
-    enlazarTemporal(div, id);
-  });
-}
-
-function enlazarTemporal(div, id) {
-  const chk   = div.querySelector(".temp-chk");
-  const btnDel = div.querySelector(".temp-del");
-
-  chk.addEventListener("change", () => {
-    const completado = chk.checked;
-    div.classList.toggle("completed", completado);
-    if (db) update(ref(db, `${RUTA_TEMPORALES}/${id}`), { completado });
-    else {
-      if (temporalesLocal[id]) temporalesLocal[id].completado = completado;
-      guardarLocal();
-    }
-  });
-
-  btnDel.addEventListener("click", () => {
-    if (!confirm("¿Eliminar esta tarea temporal?")) return;
-    if (db) remove(ref(db, `${RUTA_TEMPORALES}/${id}`));
-    else {
+    
+    const chk = div.querySelector(".temp-chk");
+    const btnDel = div.querySelector(".temp-del");
+    chk.addEventListener("change", () => {
+      temporalesLocal[id].completado = chk.checked;
+      div.classList.toggle("completed", chk.checked);
+      guardarEnDB('temporal', id, temporalesLocal[id]);
+    });
+    btnDel.addEventListener("click", () => {
+      if (!confirm("¿Eliminar esta tarea temporal?")) return;
       delete temporalesLocal[id];
-      guardarLocal();
       renderTemporales();
-    }
+      borrarDeDB('temporal', id);
+    });
   });
 }
 
@@ -1658,42 +1483,24 @@ async function agregarTemporal() {
   const texto = $("#temp-texto").value.trim();
   const asignado = $("#temp-asignado").value.trim();
   if (!texto) { toast("Escribe la tarea temporal.", "warning"); return; }
-
-  const nuevo = {
-    texto, asignado, completado: false, creadoEn: Date.now()
-  };
-
-  if (db) {
-    const nuevaRef = push(temporalesRef);
-    await set(nuevaRef, nuevo);
-  } else {
-    const id = "temp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    temporalesLocal[id] = nuevo;
-    guardarLocal();
-    renderTemporales();
-  }
-
+  const id = Date.now().toString();
+  const nuevo = { texto, asignado, completado: false, creadoEn: Date.now() };
+  temporalesLocal[id] = nuevo;
+  renderTemporales();
+  guardarEnDB('temporal', id, nuevo);
   $("#temp-texto").value = "";
   $("#temp-asignado").value = "";
   $("#temp-texto").focus();
 }
 
 /* =====================================================================
-   💬 17) COMENTARIOS
+   💬 9) COMENTARIOS
    ===================================================================== */
 function renderComentarios() {
-  const ids = Object.keys(comentariosLocal).sort((a, b) => {
-    return (comentariosLocal[a].creadoEn || 0) - (comentariosLocal[b].creadoEn || 0);
-  });
-
+  const ids = Object.keys(comentariosLocal).sort((a, b) => (comentariosLocal[a].creadoEn || 0) - (comentariosLocal[b].creadoEn || 0));
   commentsList.innerHTML = "";
   commentsCount.textContent = `${ids.length} comentario${ids.length === 1 ? "" : "s"}`;
-
-  if (!ids.length) {
-    commentsList.innerHTML = '<div class="comments-empty">Aún no hay comentarios.</div>';
-    return;
-  }
-
+  if (!ids.length) { commentsList.innerHTML = '<div class="comments-empty">Aún no hay comentarios.</div>'; return; }
   ids.forEach(id => {
     const c = comentariosLocal[id];
     const div = document.createElement("div");
@@ -1708,15 +1515,11 @@ function renderComentarios() {
       <button class="remove" title="Eliminar comentario">✕</button>
     `;
     commentsList.appendChild(div);
-
     div.querySelector(".remove").addEventListener("click", () => {
-      if (!confirm("¿Eliminar este comentario para todos?")) return;
-      if (db) remove(ref(db, `${RUTA_COMENTARIOS}/${id}`));
-      else {
-        delete comentariosLocal[id];
-        guardarLocal();
-        renderComentarios();
-      }
+      if (!confirm("¿Eliminar este comentario?")) return;
+      delete comentariosLocal[id];
+      renderComentarios();
+      borrarDeDB('comentario', id);
     });
   });
 }
@@ -1725,48 +1528,34 @@ async function agregarComentario() {
   const autor = $("#comment-autor").value.trim() || "Anónimo";
   const texto = $("#comment-texto").value.trim();
   if (!texto) { toast("Escribe un comentario.", "warning"); return; }
-
+  const id = Date.now().toString();
   const nuevo = { autor, texto, creadoEn: Date.now() };
-
-  if (db) {
-    const nuevaRef = push(comentariosRef);
-    await set(nuevaRef, nuevo);
-  } else {
-    const id = "com_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    comentariosLocal[id] = nuevo;
-    guardarLocal();
-    renderComentarios();
-  }
-
+  comentariosLocal[id] = nuevo;
+  renderComentarios();
+  guardarEnDB('comentario', id, nuevo);
   $("#comment-texto").value = "";
   $("#comment-texto").focus();
 }
 
 /* =====================================================================
-   📝 18) META
+   📝 10) META
    ===================================================================== */
 let metaTimeout = null;
 function persistMeta() {
   if (metaTimeout) clearTimeout(metaTimeout);
   metaTimeout = setTimeout(() => {
     const data = {
-      titulo: $("#titulo").value,
-      responsable: $("#responsable").value,
-      fechaCreacion: $("#fecha-creacion").value,
-      fechaLimite: $("#fecha-limite").value,
-      categoria: $("#categoria").value,
-      notas: $("#notas").value,
-      revisadoPor: $("#revisado-por").value,
-      firma: $("#firma").value,
-      fechaFirma: $("#fecha-firma").value
+      titulo: $("#titulo").value, responsable: $("#responsable").value,
+      fechaCreacion: $("#fecha-creacion").value, fechaLimite: $("#fecha-limite").value,
+      categoria: $("#categoria").value, notas: $("#notas").value,
+      revisadoPor: $("#revisado-por").value, firma: $("#firma").value, fechaFirma: $("#fecha-firma").value
     };
-    if (db) update(metaRef, data);
-    else guardarLocal();
-  }, 400);
+    guardarEnDB('meta', 'global', data);
+  }, 500);
 }
 
 /* =====================================================================
-   🎛️ 19) BOTONES Y EVENTOS
+   🎛️ 11) EVENTOS
    ===================================================================== */
 $("#btn-agregar").addEventListener("click", (e) => { e.preventDefault(); agregarFila(); });
 $("#btn-marcar").addEventListener("click", (e) => { e.preventDefault(); marcarTodo(); });
@@ -1777,21 +1566,10 @@ $("#btn-add-team").addEventListener("click", (e) => { e.preventDefault(); agrega
 $("#btn-add-temp").addEventListener("click", (e) => { e.preventDefault(); agregarTemporal(); });
 $("#btn-add-comment").addEventListener("click", (e) => { e.preventDefault(); agregarComentario(); });
 
-$("#team-nombre").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }
-});
-$("#team-rol").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }
-});
-$("#temp-texto").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }
-});
-$("#temp-asignado").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }
-});
-$("#comment-texto").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); agregarComentario(); }
-});
+$("#team-nombre").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }});
+$("#team-rol").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }});
+$("#temp-texto").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }});
+$("#temp-asignado").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }});
 
 $("#team-list").addEventListener("click", (e) => {
   const btn = e.target.closest(".remove");
@@ -1802,66 +1580,26 @@ const selModo = $("#reinicio-modo");
 selModo.value = modoReinicio;
 selModo.addEventListener("change", () => {
   modoReinicio = selModo.value;
-  localStorage.setItem(KEY_MODO, modoReinicio);
-  toast("Modo de reinicio: " + (modoReinicio === "1h" ? "cada hora" : modoReinicio === "24h" ? "diario (00:00)" : "manual"), "info");
+  localStorage.setItem("checklist_modo_reinicio", modoReinicio);
+  toast("Modo de reinicio: " + modoReinicio, "info");
 });
 
-["#titulo", "#responsable", "#fecha-creacion", "#fecha-limite", "#categoria",
- "#notas", "#revisado-por", "#firma", "#fecha-firma"].forEach(sel => {
+["#titulo", "#responsable", "#fecha-creacion", "#fecha-limite", "#categoria", "#notas", "#revisado-por", "#firma", "#fecha-firma"].forEach(sel => {
   const el = $(sel);
   el.addEventListener("input", persistMeta);
   el.addEventListener("change", persistMeta);
 });
 
 /* =====================================================================
-   🏁 20) ARRANQUE
+   🏁 12) ARRANQUE
    ===================================================================== */
 inicializarTema();
-
 document.addEventListener("DOMContentLoaded", () => {
   const hoy = new Date().toISOString().slice(0, 10);
   if (!$("#fecha-creacion").value) $("#fecha-creacion").value = hoy;
-  initFirebase();
+  initSupabase();
   tickReloj();
 });
 </script>
-
-<!-- =====================================================================
-     📘 GUÍA RÁPIDA: 4 PASOS PARA ACTIVAR FIREBASE
-     =====================================================================
-
-  1) CREA EL PROYECTO
-     - https://console.firebase.google.com/ → "Agregar proyecto".
-     - Nómbralo (ej. "checklist-colaborativo") y acepta.
-
-  2) ACTIVA REALTIME DATABASE
-     - Menú lateral → "Compilación" → "Realtime Database" → "Crear base de datos".
-     - Elige ubicación y "Comenzar en modo de prueba".
-     - Copia la URL superior (ej. https://tu-proyecto-default-rtdb.firebaseio.com).
-
-  3) OBTÉN TUS CREDENCIALES
-     - Menú → ⚙️ Configuración del proyecto → pestaña "General".
-     - Baja a "Tus apps" → clic en "</>" (Web) → registra la app.
-     - Copia el objeto `firebaseConfig`.
-     - Asegúrate de incluir `databaseURL` (agrégalo con la URL del paso 2).
-
-  4) PEGA LAS CREDENCIALES Y LISTO
-     - Reemplaza el objeto `firebaseConfig` al inicio del <script>.
-     - Sirve el archivo desde un servidor (Live Server, Netlify, Vercel,
-       GitHub Pages). Firebase no funciona desde file:// por CORS.
-     - Abre en 2 navegadores: verás tareas, equipo, temporales, comentarios
-       y reinicios sincronizados.
-
-     ✅ Reglas mínimas de prueba (Realtime Database → Reglas):
-     {
-       "rules": {
-         "checklist": {
-           ".read": true,
-           ".write": true
-         }
-       }
-     }
-     (Cámbialas a autenticado para producción).
-     ===================================================================== -->
 </body>
 </html>
