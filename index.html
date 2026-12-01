@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Colaborativo en Tiempo Real</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.06);
+    --input-bg: #ffffff;
+    --thead-bg: #f1f5f9;
+    --row-hover: #f8fafc;
+    --header-grad-1: #2563eb;
+    --header-grad-2: #1e40af;
+    --progress-track: #e2e8f0;
+    --toast-bg: #1e293b;
+    --accent-soft: #eff6ff;
+  }
+
+  body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --input-bg: #273449;
+    --thead-bg: #0f172a;
+    --row-hover: #273449;
+    --header-grad-1: #1e40af;
+    --header-grad-2: #0f172a;
+    --progress-track: #334155;
+    --toast-bg: #0f172a;
+    --success: #22c55e;
+    --danger: #f87171;
+    --warning: #fbbf24;
+    --accent-soft: #1e3a8a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .checklist-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  /* ---------- HEADER ---------- */
+  .checklist-header {
+    background: linear-gradient(135deg, var(--header-grad-1) 0%, var(--header-grad-2) 100%);
+    color: #fff;
+    padding: 1.75rem 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .checklist-header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .checklist-header h1::before { content: "📋"; font-size: 1.5rem; }
+
+  .checklist-header .subtitle { opacity: 0.85; font-size: 0.9rem; }
+
+  .header-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.15);
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #94a3b8;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.15);
+    transition: background 0.3s;
+  }
+
+  .status-dot.online { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.3); }
+  .status-dot.offline { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.3); }
+
+  .clock-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-variant-numeric: tabular-nums;
+    background: rgba(0,0,0,0.15);
+    padding: 0.45rem 0.9rem;
+    border-radius: 10px;
+    min-width: 180px;
+  }
+
+  .clock-time {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+  }
+
+  .clock-countdown {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    letter-spacing: 0.03em;
+  }
+
+  .theme-toggle {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .theme-toggle:hover { background: rgba(255,255,255,0.3); }
+  .theme-toggle:active { transform: scale(0.95); }
+
+  /* ---------- META INFO ---------- */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    padding: 2rem 2.5rem 0.5rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+
+  .field label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .field input,
+  .field select {
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.3s, color 0.3s;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  /* ---------- SECTION TITLE ---------- */
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.85rem;
+  }
+
+  /* ---------- TOOLBAR ---------- */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 1.25rem 2.5rem;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; box-shadow: 0 4px 12px rgba(22,163,74,0.3); }
+
+  .btn-outline { background: var(--card); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  .btn-danger { background: var(--card); color: var(--danger); border: 1.5px solid var(--border); }
+  .btn-danger:hover { background: rgba(220,38,38,0.08); border-color: var(--danger); }
+
+  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+
+  .toolbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .toolbar-right select {
+    padding: 0.45rem 0.6rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--input-bg);
+  }
+
+  /* ---------- TEAM SECTION ---------- */
+  .team-section { padding: 1.75rem 2.5rem 0.5rem; }
+
+  .team-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .team-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .team-form input {
+    padding: 0.55rem 0.7rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    background: var(--input-bg);
+    color: var(--text);
+    min-width: 140px;
+  }
+
+  .team-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  .team-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    min-height: 40px;
+    align-items: center;
+  }
+
+  .team-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.2s;
+  }
+
+  .team-chip .role {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--card);
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .team-chip .remove {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .team-chip .remove:hover { color: var(--danger); }
+
+  .team-empty {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  /* ---------- TABLE ---------- */
+  .table-wrapper {
+    padding: 2rem 2.5rem 1rem;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  thead th {
+    background: var(--thead-bg);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    padding: 0.85rem 0.75rem;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    transition: background 0.3s;
+  }
+
+  tbody td {
+    padding: 0.5rem 0.45rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover { background: var(--row-hover); }
+
+  tbody td input[type="text"],
+  tbody td input[type="date"],
+  tbody td select {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1.5px solid transparent;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    background: transparent;
+    color: var(--text);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  tbody td input:hover,
+  tbody td select:hover { background: var(--row-hover); }
+
+  tbody td input:focus,
+  tbody td select:focus {
+    outline: none;
+    background: var(--input-bg);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+
+  .row-num {
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    width: 40px;
+  }
+
+  .check-cell { text-align: center; width: 48px; }
+
+  .check-cell input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--primary);
+  }
+
+  .estado-select { min-width: 130px; }
+
+  .delete-cell { width: 44px; text-align: center; }
+
+  .btn-del {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    opacity: 0.4;
+    transition: opacity 0.2s, transform 0.1s;
+    padding: 0.25rem;
+    border-radius: 6px;
+  }
+  .btn-del:hover { opacity: 1; background: rgba(220,38,38,0.08); transform: scale(1.1); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 2.5rem 1rem;
+    font-size: 0.95rem;
+  }
+
+  /* ---------- PROGRESS ---------- */
+  .progress-bar-wrapper { padding: 0 2.5rem 1.5rem; }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-track {
+    height: 10px;
+    background: var(--progress-track);
+    border-radius: 999px;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* ---------- NOTES / SIGN ---------- */
+  .notes-section { padding: 0 2.5rem 2rem; }
+
+  .notes-section label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .notes-section textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 0.85rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: var(--input-bg);
+    color: var(--text);
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.3s;
+  }
+
+  .notes-section textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  .sign-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    padding: 0 2.5rem 2rem;
+  }
+
+  .sign-box {
+    border-top: 2px solid var(--border);
+    padding-top: 0.75rem;
+  }
+
+  .sign-box .sign-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.35rem;
+  }
+
+  .sign-box input {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: var(--input-bg);
+    color: var(--text);
+  }
+
+  .sign-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  /* ---------- TEMPORAL TASKS ---------- */
+  .temporal-section {
+    padding: 1.75rem 2.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    transition: background 0.3s;
+  }
+
+  .temporal-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .temporal-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .temporal-form input {
+    padding: 0.55rem 0.7rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    background: var(--input-bg);
+    color: var(--text);
+    flex: 1 1 200px;
+    min-width: 140px;
+  }
+
+  .temporal-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  .temporal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .temporal-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .temporal-item:hover { background: var(--row-hover); }
+
+  .temporal-item.completed .temp-texto {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .temporal-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .temp-texto {
+    flex: 1 1 auto;
+    font-size: 0.9rem;
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  .temp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .temp-badge {
+    background: var(--accent-soft);
+    color: var(--primary);
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.72rem;
+  }
+
+  .temp-time {
+    font-size: 0.72rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .temporal-empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 1.5rem 0.5rem;
+    font-style: italic;
+  }
+
+  /* ---------- COMMENTS ---------- */
+  .comments-section {
+    padding: 1.75rem 2.5rem 2.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    transition: background 0.3s;
+  }
+
+  .comment-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .comment-form input,
+  .comment-form textarea {
+    padding: 0.55rem 0.7rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .comment-form input:focus,
+  .comment-form textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  .comment-form input.autor { flex: 0 0 180px; }
+  .comment-form textarea {
+    flex: 1 1 260px;
+    min-height: 42px;
+    resize: vertical;
+    max-height: 160px;
+  }
+
+  .comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .comment {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .comment-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .comment-author {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--primary);
+  }
+
+  .comment-time {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .comment-text {
+    font-size: 0.9rem;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  .comment .remove {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0.2rem 0.35rem;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .comment .remove:hover { color: var(--danger); background: rgba(220,38,38,0.08); }
+
+  .comments-empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 1.5rem 0.5rem;
+    font-style: italic;
+  }
+
+  /* ---------- TOAST ---------- */
+  .toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 9999;
+  }
+
+  .toast {
+    background: var(--toast-bg);
+    color: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    animation: slideIn 0.3s ease;
+    max-width: 300px;
+  }
+
+  .toast.success { background: var(--success); }
+  .toast.info { background: var(--primary); }
+  .toast.warning { background: var(--warning); }
+  .toast.error { background: var(--danger); }
+
+  @keyframes slideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 768px) {
+    body { padding: 1rem 0.5rem; }
+    .checklist-header { padding: 1.5rem 1.25rem; flex-direction: column; align-items: flex-start; }
+    .header-status { width: 100%; justify-content: space-between; }
+    .meta-grid, .table-wrapper, .notes-section, .sign-section, .toolbar,
+    .progress-bar-wrapper, .team-section, .temporal-section, .comments-section {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+    thead th { font-size: 0.65rem; padding: 0.6rem 0.4rem; }
+    tbody td { padding: 0.4rem 0.3rem; }
+    .toolbar-right { margin-left: 0; width: 100%; }
+    .comment-form input.autor { flex: 1 1 100%; }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; color: #000; }
+    .checklist-container { box-shadow: none; border-radius: 0; background: #fff; }
+    .toolbar, .progress-bar-wrapper, .header-status, .toast-container,
+    .delete-cell, .btn-del, .theme-toggle, .temporal-form, .comment-form,
+    .comment .remove, .team-form, .team-chip .remove { display: none !important; }
+    .checklist-header { background: #fff !important; color: #000 !important; border-bottom: 2px solid #000; }
+    tbody td input, tbody td select, .notes-section textarea, .sign-box input { border: none; background: transparent; color: #000; }
+    tbody tr:hover { background: transparent; }
+  }
+</style>
+</head>
+<body>
+
+<div class="checklist-container">
+
+  <!-- HEADER -->
+  <header class="checklist-header">
+    <div>
+      <h1>Checklist Colaborativo</h1>
+      <p class="subtitle">Tiempo real · Equipo · Tareas temporales · Comentarios</p>
+    </div>
+    <div class="header-status">
+      <div class="status-badge">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Conectando…</span>
+      </div>
+      <div class="clock-box">
+        <div class="clock-time" id="clock-time">--:--:--</div>
+        <div class="clock-countdown" id="clock-countdown">Reinicio en --:--:--</div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" title="Alternar modo claro/oscuro" aria-label="Alternar tema">🌙</button>
+    </div>
+  </header>
+
+  <!-- META INFO -->
+  <section class="meta-grid">
+    <div class="field">
+      <label for="titulo">Título del checklist</label>
+      <input type="text" id="titulo" placeholder="Ej. Lanzamiento de producto">
+    </div>
+    <div class="field">
+      <label for="responsable">Responsable general</label>
+      <input type="text" id="responsable" list="lista-miembros" placeholder="Nombre o miembro del equipo">
+    </div>
+    <div class="field">
+      <label for="fecha-creacion">Fecha de creación</label>
+      <input type="date" id="fecha-creacion">
+    </div>
+    <div class="field">
+      <label for="fecha-limite">Fecha límite</label>
+      <input type="date" id="fecha-limite">
+    </div>
+    <div class="field">
+      <label for="categoria">Categoría</label>
+      <select id="categoria">
+        <option value="">— Seleccionar —</option>
+        <option value="trabajo">Trabajo</option>
+        <option value="personal">Personal</option>
+        <option value="proyecto">Proyecto</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="team-section">
+    <div class="team-header">
+      <h2 class="section-title">👥 Equipo / Grupo</h2>
+      <div class="team-form">
+        <input type="text" id="team-nombre" placeholder="Nombre del miembro">
+        <input type="text" id="team-rol" placeholder="Rol (opcional)">
+        <button class="btn btn-primary" id="btn-add-team" type="button">➕ Agregar</button>
+      </div>
+    </div>
+    <div class="team-list" id="team-list">
+      <span class="team-empty">Aún no hay miembros en el equipo.</span>
+    </div>
+  </section>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btn-agregar" type="button">➕ Agregar tarea</button>
+    <button class="btn btn-success" id="btn-marcar" type="button">✅ Marcar todo</button>
+    <button class="btn btn-outline" id="btn-desmarcar" type="button">↩️ Desmarcar todo</button>
+    <button class="btn btn-outline" id="btn-imprimir" type="button">🖨️ Imprimir / PDF</button>
+    <button class="btn btn-danger" id="btn-reiniciar" type="button">🔁 Reiniciar ahora</button>
+    <div class="toolbar-right">
+      <label for="reinicio-modo">Reiniciar cada:</label>
+      <select id="reinicio-modo">
+        <option value="1h">1 hora</option>
+        <option value="24h" selected>Diario (00:00)</option>
+        <option value="manual">Manual</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <table id="tabla-checklist">
+      <thead>
+        <tr>
+          <th class="row-num">#</th>
+          <th class="check-cell">✓</th>
+          <th>Tarea / Ítem</th>
+          <th>Prioridad</th>
+          <th>Responsable</th>
+          <th>Fecha límite</th>
+          <th>Estado</th>
+          <th>Observaciones</th>
+          <th class="delete-cell"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody-checklist"></tbody>
+    </table>
+    <div class="empty-state" id="empty-state">No hay tareas aún. Usa “Agregar tarea” para comenzar.</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar-wrapper">
+    <div class="progress-label">
+      <span>Progreso</span>
+      <span id="progress-text">0 / 0 completadas (0%)</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- TEMPORAL TASKS -->
+  <section class="temporal-section">
+    <div class="temporal-header">
+      <h2 class="section-title">⏱️ Tareas Temporales</h2>
+      <span class="temp-time" id="temporal-count">0 tareas</span>
+    </div>
+    <div class="temporal-form">
+      <input type="text" id="temp-texto" placeholder="Describe la tarea temporal..." list="lista-miembros">
+      <input type="text" id="temp-asignado" placeholder="Asignar a (opcional)" list="lista-miembros">
+      <button class="btn btn-primary" id="btn-add-temp" type="button">➕ Agregar temporal</button>
+    </div>
+    <div class="temporal-list" id="temporal-list">
+      <div class="temporal-empty">Aún no hay tareas temporales.</div>
+    </div>
+  </section>
+
+  <!-- COMMENTS -->
+  <section class="comments-section">
+    <div class="temporal-header">
+      <h2 class="section-title">💬 Comentarios del Equipo</h2>
+      <span class="temp-time" id="comments-count">0 comentarios</span>
+    </div>
+    <div class="comment-form">
+      <input type="text" id="comment-autor" class="autor" placeholder="Tu nombre" list="lista-miembros">
+      <textarea id="comment-texto" placeholder="Escribe un comentario para el equipo..."></textarea>
+      <button class="btn btn-primary" id="btn-add-comment" type="button">💬 Publicar</button>
+    </div>
+    <div class="comments-list" id="comments-list">
+      <div class="comments-empty">Aún no hay comentarios.</div>
+    </div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="notes-section">
+    <label for="notas">Notas y comentarios finales</label>
+    <textarea id="notas" placeholder="Escribe aquí observaciones generales, bloqueos o acuerdos..."></textarea>
+  </section>
+
+  <!-- SIGN -->
+  <section class="sign-section">
+    <div class="sign-box">
+      <div class="sign-label">Revisado por</div>
+      <input type="text" id="revisado-por" placeholder="Nombre" list="lista-miembros">
+    </div>
+    <div class="sign-box">
+      <div class="sign-label">Firma</div>
+      <input type="text" id="firma" placeholder="Firma">
+    </div>
+    <div class="sign-box">
+      <div class="sign-label">Fecha</div>
+      <input type="date" id="fecha-firma">
+    </div>
+  </section>
+
+</div>
+
+<!-- Datalist global para responsables -->
+<datalist id="lista-miembros"></datalist>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script type="module">
+/* =====================================================================
+   🔥 1) CONFIGURACIÓN DE FIREBASE
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey:            "TU_API_KEY_AQUI",
+  authDomain:        "TU_PROYECTO.firebaseapp.com",
+  databaseURL:       "https://TU_PROYECTO-default-rtdb.firebaseio.com",
+  projectId:         "TU_PROYECTO",
+  storageBucket:     "TU_PROYECTO.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId:             "TU_APP_ID"
+};
+
+/* =====================================================================
+   📦 2) IMPORTS MODULARES
+   ===================================================================== */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getDatabase, ref, onValue, set, update, push, remove
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* =====================================================================
+   🧠 3) CONSTANTES Y ESTADO
+   ===================================================================== */
+const RUTA_TAREAS     = "checklist/tareas";
+const RUTA_META       = "checklist/meta";
+const RUTA_REINICIO   = "checklist/reinicio";
+const RUTA_EQUIPO     = "checklist/equipo";
+const RUTA_TEMPORALES = "checklist/temporales";
+const RUTA_COMENTARIOS= "checklist/comentarios";
+
+const KEY_MODO = "checklist_modo_reinicio";
+const KEY_TEMA = "checklist_tema";
+
+let db          = null;
+let tareasRef   = null;
+let metaRef     = null;
+let reinicioRef = null;
+let equipoRef   = null;
+let temporalesRef = null;
+let comentariosRef = null;
+
+let tareasLocales   = {};
+let equipoLocal     = {};
+let temporalesLocal = {};
+let comentariosLocal= {};
+let escribiendo     = {};
+let modoReinicio    = localStorage.getItem(KEY_MODO) || "24h";
+let ultimoReinicioAplicado = 0;
+
+/* =====================================================================
+   🧰 4) DOM
+   ===================================================================== */
+const $ = (sel) => document.querySelector(sel);
+const tbody          = $("#tbody-checklist");
+const emptyState     = $("#empty-state");
+const statusDot      = $("#status-dot");
+const statusText     = $("#status-text");
+const progressFill   = $("#progress-fill");
+const progressText   = $("#progress-text");
+const clockTime      = $("#clock-time");
+const clockCd        = $("#clock-countdown");
+const teamList       = $("#team-list");
+const listaMiembros  = $("#lista-miembros");
+const temporalList   = $("#temporal-list");
+const temporalCount  = $("#temporal-count");
+const commentsList   = $("#comments-list");
+const commentsCount  = $("#comments-count");
+
+/* =====================================================================
+   🧰 5) UTILIDADES
+   ===================================================================== */
+function toast(msg, type = "info", ms = 3000) {
+  const c = $("#toast-container");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transition = "opacity .3s";
+    setTimeout(() => el.remove(), 300);
+  }, ms);
+}
+
+function setStatus(online) {
+  statusDot.classList.toggle("online", online);
+  statusDot.classList.toggle("offline", !online);
+  statusText.textContent = online ? "Conectado en tiempo real" : "Desconectado";
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function formatHora(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatFechaHora(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/* =====================================================================
+   🎨 6) TEMA
+   ===================================================================== */
+function aplicarTema(tema) {
+  document.body.classList.toggle("dark", tema === "dark");
+  const btn = $("#theme-toggle");
+  if (btn) btn.textContent = tema === "dark" ? "☀️" : "🌙";
+  localStorage.setItem(KEY_TEMA, tema);
+}
+
+function inicializarTema() {
+  const tema = localStorage.getItem(KEY_TEMA) || "light";
+  aplicarTema(tema);
+  $("#theme-toggle").addEventListener("click", () => {
+    const actual = document.body.classList.contains("dark") ? "dark" : "light";
+    aplicarTema(actual === "dark" ? "light" : "dark");
+  });
+}
+
+/* =====================================================================
+   🚀 7) FIREBASE
+   ===================================================================== */
+function initFirebase() {
+  if (firebaseConfig.apiKey === "TU_API_KEY_AQUI") {
+    toast("⚠️ Configura tus credenciales de Firebase en el script.", "warning", 6000);
+    setStatus(false);
+    initLocalFallback();
+    return;
+  }
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    tareasRef      = ref(db, RUTA_TAREAS);
+    metaRef        = ref(db, RUTA_META);
+    reinicioRef    = ref(db, RUTA_REINICIO);
+    equipoRef      = ref(db, RUTA_EQUIPO);
+    temporalesRef  = ref(db, RUTA_TEMPORALES);
+    comentariosRef = ref(db, RUTA_COMENTARIOS);
+
+    const connectedRef = ref(db, ".info/connected");
+    onValue(connectedRef, (snap) => setStatus(snap.val() === true));
+
+    onValue(tareasRef, (snap) => {
+      tareasLocales = snap.val() || {};
+      renderTareas();
+      actualizarProgresoLocal();
+    });
+
+    onValue(metaRef, (snap) => {
+      const m = snap.val() || {};
+      if (m.titulo !== undefined)        $("#titulo").value = m.titulo;
+      if (m.responsable !== undefined)   $("#responsable").value = m.responsable;
+      if (m.fechaCreacion !== undefined) $("#fecha-creacion").value = m.fechaCreacion;
+      if (m.fechaLimite !== undefined)   $("#fecha-limite").value = m.fechaLimite;
+      if (m.categoria !== undefined)     $("#categoria").value = m.categoria;
+      if (m.notas !== undefined)         $("#notas").value = m.notas;
+      if (m.revisadoPor !== undefined)   $("#revisado-por").value = m.revisadoPor;
+      if (m.firma !== undefined)         $("#firma").value = m.firma;
+      if (m.fechaFirma !== undefined)    $("#fecha-firma").value = m.fechaFirma;
+    });
+
+    onValue(equipoRef, (snap) => {
+      equipoLocal = snap.val() || {};
+      renderEquipo();
+    });
+
+    onValue(temporalesRef, (snap) => {
+      temporalesLocal = snap.val() || {};
+      renderTemporales();
+    });
+
+    onValue(comentariosRef, (snap) => {
+      comentariosLocal = snap.val() || {};
+      renderComentarios();
+    });
+
+    onValue(reinicioRef, (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      if (data.ultimoReinicio && data.ultimoReinicio !== ultimoReinicioAplicado) {
+        ultimoReinicioAplicado = data.ultimoReinicio;
+        aplicarReinicioVisual();
+        toast("🔄 Reinicio sincronizado desde otro usuario.", "info");
+      }
+    });
+  } catch (e) {
+    console.error(e);
+    toast("Error al inicializar Firebase: " + e.message, "error", 6000);
+    setStatus(false);
+    initLocalFallback();
+  }
+}
+
+/* =====================================================================
+   💾 8) RESPALDO LOCAL
+   ===================================================================== */
+function initLocalFallback() {
+  try {
+    tareasLocales    = JSON.parse(localStorage.getItem("checklist_tareas") || "{}");
+    equipoLocal      = JSON.parse(localStorage.getItem("checklist_equipo") || "{}");
+    temporalesLocal  = JSON.parse(localStorage.getItem("checklist_temporales") || "{}");
+    comentariosLocal = JSON.parse(localStorage.getItem("checklist_comentarios") || "{}");
+    const m = JSON.parse(localStorage.getItem("checklist_meta") || "{}");
+    const map = {
+      titulo: "#titulo", responsable: "#responsable",
+      fechaCreacion: "#fecha-creacion", fechaLimite: "#fecha-limite",
+      categoria: "#categoria", notas: "#notas",
+      revisadoPor: "#revisado-por", firma: "#firma", fechaFirma: "#fecha-firma"
+    };
+    Object.keys(m).forEach(k => {
+      if (m[k] !== undefined && map[k]) $(map[k]).value = m[k];
+    });
+    renderTareas();
+    renderEquipo();
+    renderTemporales();
+    renderComentarios();
+    actualizarProgresoLocal();
+  } catch (e) { console.error(e); }
+}
+
+function guardarLocal() {
+  if (db) return;
+  localStorage.setItem("checklist_tareas", JSON.stringify(tareasLocales));
+  localStorage.setItem("checklist_equipo", JSON.stringify(equipoLocal));
+  localStorage.setItem("checklist_temporales", JSON.stringify(temporalesLocal));
+  localStorage.setItem("checklist_comentarios", JSON.stringify(comentariosLocal));
+  localStorage.setItem("checklist_meta", JSON.stringify({
+    titulo: $("#titulo").value,
+    responsable: $("#responsable").value,
+    fechaCreacion: $("#fecha-creacion").value,
+    fechaLimite: $("#fecha-limite").value,
+    categoria: $("#categoria").value,
+    notas: $("#notas").value,
+    revisadoPor: $("#revisado-por").value,
+    firma: $("#firma").value,
+    fechaFirma: $("#fecha-firma").value
+  }));
+}
+
+/* =====================================================================
+   👥 9) EQUIPO
+   ===================================================================== */
+function renderEquipo() {
+  const ids = Object.keys(equipoLocal);
+  teamList.innerHTML = "";
+
+  if (!ids.length) {
+    teamList.innerHTML = '<span class="team-empty">Aún no hay miembros en el equipo.</span>';
+  } else {
+    ids.forEach(id => {
+      const m = equipoLocal[id];
+      const chip = document.createElement("span");
+      chip.className = "team-chip";
+      chip.innerHTML = `
+        <span>${escapeHtml(m.nombre || "Sin nombre")}</span>
+        ${m.rol ? `<span class="role">${escapeHtml(m.rol)}</span>` : ""}
+        <button class="remove" title="Quitar miembro" data-id="${id}">✕</button>
+      `;
+      teamList.appendChild(chip);
+    });
+  }
+
+  // Actualizar datalist
+  listaMiembros.innerHTML = "";
+  ids.forEach(id => {
+    const m = equipoLocal[id];
+    if (!m.nombre) return;
+    const op = document.createElement("option");
+    op.value = m.nombre;
+    listaMiembros.appendChild(op);
+  });
+
+  // Refrescar datalists de filas
+  document.querySelectorAll(".responsable, .tarea, #responsable, #temp-asignado, #temp-texto, #comment-autor, #revisado-por").forEach(inp => {
+    inp.setAttribute("list", "lista-miembros");
+  });
+}
+
+async function agregarMiembro() {
+  const nombre = $("#team-nombre").value.trim();
+  const rol    = $("#team-rol").value.trim();
+  if (!nombre) { toast("Escribe el nombre del miembro.", "warning"); return; }
+
+  const nuevo = { nombre, rol, creadoEn: Date.now() };
+
+  if (db) {
+    const nuevaRef = push(equipoRef);
+    await set(nuevaRef, nuevo);
+  } else {
+    const id = "team_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    equipoLocal[id] = nuevo;
+    guardarLocal();
+    renderEquipo();
+  }
+
+  $("#team-nombre").value = "";
+  $("#team-rol").value = "";
+  $("#team-nombre").focus();
+}
+
+async function quitarMiembro(id) {
+  if (!confirm("¿Quitar a este miembro del equipo?")) return;
+  if (db) remove(ref(db, `${RUTA_EQUIPO}/${id}`));
+  else {
+    delete equipoLocal[id];
+    guardarLocal();
+    renderEquipo();
+  }
+}
+
+/* =====================================================================
+   🖼️ 10) RENDER TAREAS
+   ===================================================================== */
+function renderTareas() {
+  const ids = Object.keys(tareasLocales).sort((a, b) => {
+    return (tareasLocales[a].creadoEn || 0) - (tareasLocales[b].creadoEn || 0);
+  });
+
+  tbody.innerHTML = "";
+  emptyState.style.display = ids.length ? "none" : "block";
+
+  ids.forEach((id, idx) => {
+    const t = tareasLocales[id];
+    const tr = document.createElement("tr");
+    tr.dataset.id = id;
+    tr.innerHTML = `
+      <td class="row-num">${idx + 1}</td>
+      <td class="check-cell">
+        <input type="checkbox" class="chk-completado" ${t.completado ? "checked" : ""}>
+      </td>
+      <td><input type="text" class="tarea" list="lista-miembros" value="${escapeAttr(t.tarea || "")}" placeholder="Describe la tarea..."></td>
+      <td>
+        <select class="prioridad">
+          <option value="alta"  ${t.prioridad === "alta"  ? "selected" : ""}>🔴 Alta</option>
+          <option value="media" ${t.prioridad === "media" || !t.prioridad ? "selected" : ""}>🟡 Media</option>
+          <option value="baja"  ${t.prioridad === "baja"  ? "selected" : ""}>🟢 Baja</option>
+        </select>
+      </td>
+      <td><input type="text" class="responsable" list="lista-miembros" value="${escapeAttr(t.responsable || "")}" placeholder="Nombre o miembro"></td>
+      <td><input type="date" class="fecha" value="${t.fecha || ""}"></td>
+      <td>
+        <select class="estado estado-select">
+          <option value="pendiente"  ${t.estado === "pendiente"  || !t.estado ? "selected" : ""}>⏳ Pendiente</option>
+          <option value="proceso"    ${t.estado === "proceso"    ? "selected" : ""}>🔄 En proceso</option>
+          <option value="completado" ${t.estado === "completado" ? "selected" : ""}>✅ Completado</option>
+        </select>
+      </td>
+      <td><input type="text" class="observaciones" value="${escapeAttr(t.observaciones || "")}" placeholder="Notas..."></td>
+      <td class="delete-cell"><button class="btn-del" title="Eliminar">🗑️</button></td>
+    `;
+    tbody.appendChild(tr);
+    enlazarFila(tr, id);
+  });
+}
+
+/* =====================================================================
+   🔗 11) EVENTOS POR FILA
+   ===================================================================== */
+function enlazarFila(tr, id) {
+  const chk       = tr.querySelector(".chk-completado");
+  const inpTarea  = tr.querySelector(".tarea");
+  const selPrio   = tr.querySelector(".prioridad");
+  const inpResp   = tr.querySelector(".responsable");
+  const inpFecha  = tr.querySelector(".fecha");
+  const selEstado = tr.querySelector(".estado");
+  const inpObs    = tr.querySelector(".observaciones");
+  const btnDel    = tr.querySelector(".btn-del");
+
+  const persist = (campo, valor, inmediato = false) => {
+    const key = `${id}.${campo}`;
+    if (escribiendo[key]) clearTimeout(escribiendo[key]);
+    const commit = () => {
+      if (db) update(ref(db, `${RUTA_TAREAS}/${id}`), { [campo]: valor });
+      else {
+        if (!tareasLocales[id]) tareasLocales[id] = {};
+        tareasLocales[id][campo] = valor;
+        guardarLocal();
+      }
+    };
+    if (inmediato) commit();
+    else escribiendo[key] = setTimeout(commit, 350);
+  };
+
+  chk.addEventListener("change", () => {
+    const completado = chk.checked;
+    selEstado.value = completado ? "completado" : "pendiente";
+    persist("completado", completado, true);
+    persist("estado", completado ? "completado" : "pendiente", true);
+    actualizarProgresoLocal();
+  });
+
+  selEstado.addEventListener("change", () => {
+    const v = selEstado.value;
+    chk.checked = v === "completado";
+    persist("estado", v, true);
+    persist("completado", v === "completado", true);
+    actualizarProgresoLocal();
+  });
+
+  inpTarea.addEventListener("input",  () => persist("tarea", inpTarea.value));
+  selPrio.addEventListener("change",  () => persist("prioridad", selPrio.value, true));
+  inpResp.addEventListener("input",   () => persist("responsable", inpResp.value));
+  inpFecha.addEventListener("change", () => persist("fecha", inpFecha.value, true));
+  inpObs.addEventListener("input",    () => persist("observaciones", inpObs.value));
+
+  btnDel.addEventListener("click", () => {
+    if (!confirm("¿Eliminar esta tarea para todos?")) return;
+    if (db) remove(ref(db, `${RUTA_TAREAS}/${id}`));
+    else {
+      delete tareasLocales[id];
+      guardarLocal();
+      renderTareas();
+      actualizarProgresoLocal();
+    }
+  });
+}
+
+/* =====================================================================
+   ➕ 12) ACCIONES PRINCIPALES
+   ===================================================================== */
+async function agregarFila() {
+  const nueva = {
+    tarea: "", prioridad: "media", responsable: "", fecha: "",
+    estado: "pendiente", completado: false, observaciones: "",
+    creadoEn: Date.now()
+  };
+  if (db) {
+    const nuevaRef = push(tareasRef);
+    await set(nuevaRef, nueva);
+  } else {
+    const id = "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    tareasLocales[id] = nueva;
+    guardarLocal();
+    renderTareas();
+    actualizarProgresoLocal();
+  }
+}
+
+async function marcarTodo() {
+  const ids = Object.keys(tareasLocales);
+  if (!ids.length) return;
+  if (db) {
+    const updates = {};
+    ids.forEach(id => {
+      updates[`${RUTA_TAREAS}/${id}/completado`] = true;
+      updates[`${RUTA_TAREAS}/${id}/estado`]     = "completado";
+    });
+    await update(ref(db), updates);
+  } else {
+    ids.forEach(id => { tareasLocales[id].completado = true; tareasLocales[id].estado = "completado"; });
+    guardarLocal(); renderTareas(); actualizarProgresoLocal();
+  }
+}
+
+async function desmarcarTodo() {
+  const ids = Object.keys(tareasLocales);
+  if (!ids.length) return;
+  if (db) {
+    const updates = {};
+    ids.forEach(id => {
+      updates[`${RUTA_TAREAS}/${id}/completado`] = false;
+      updates[`${RUTA_TAREAS}/${id}/estado`]     = "pendiente";
+    });
+    await update(ref(db), updates);
+  } else {
+    ids.forEach(id => { tareasLocales[id].completado = false; tareasLocales[id].estado = "pendiente"; });
+    guardarLocal(); renderTareas(); actualizarProgresoLocal();
+  }
+}
+
+/* =====================================================================
+   🔁 13) REINICIO (solo desmarca checks, conserva tareas)
+   ===================================================================== */
+function aplicarReinicioVisual() {
+  Object.keys(tareasLocales).forEach(id => {
+    tareasLocales[id].completado = false;
+    tareasLocales[id].estado = "pendiente";
+  });
+  document.querySelectorAll(".chk-completado").forEach(c => (c.checked = false));
+  document.querySelectorAll(".estado").forEach(s => (s.value = "pendiente"));
+  actualizarProgresoLocal();
+}
+
+async function ejecutarReinicio() {
+  if (db) {
+    const marca = Date.now();
+    await update(reinicioRef, { ultimoReinicio: marca });
+    const updates = {};
+    Object.keys(tareasLocales).forEach(id => {
+      updates[`${RUTA_TAREAS}/${id}/completado`] = false;
+      updates[`${RUTA_TAREAS}/${id}/estado`]     = "pendiente";
+    });
+    if (Object.keys(updates).length) await update(ref(db), updates);
+  } else {
+    Object.keys(tareasLocales).forEach(id => {
+      tareasLocales[id].completado = false;
+      tareasLocales[id].estado = "pendiente";
+    });
+    guardarLocal();
+    renderTareas();
+    actualizarProgresoLocal();
+  }
+  toast("🔁 Checks reiniciados. Las tareas se conservan.", "success");
+}
+
+async function reiniciarAhora() {
+  if (!confirm("¿Desmarcar todos los checks ahora? Las tareas se conservan.")) return;
+  await ejecutarReinicio();
+}
+
+/* =====================================================================
+   📊 14) PROGRESO
+   ===================================================================== */
+function actualizarProgresoLocal() {
+  const total = Object.keys(tareasLocales).length;
+  const comp  = Object.values(tareasLocales).filter(t => t.completado).length;
+  const pct   = total === 0 ? 0 : Math.round((comp / total) * 100);
+  progressFill.style.width = pct + "%";
+  progressText.textContent = `${comp} / ${total} completadas (${pct}%)`;
+}
+
+/* =====================================================================
+   ⏰ 15) RELOJ Y CUENTA REGRESIVA
+   ===================================================================== */
+function tickReloj() {
+  const now = new Date();
+  clockTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+  let next;
+  if (modoReinicio === "1h") {
+    next = new Date(now);
+    next.setHours(now.getHours() + 1, 0, 0, 0);
+    if (next <= now) next.setHours(now.getHours() + 2, 0, 0, 0);
+  } else if (modoReinicio === "24h") {
+    next = new Date(now);
+    next.setDate(now.getDate() + 1);
+    next.setHours(0, 0, 0, 0);
+  } else {
+    clockCd.textContent = "Reinicio manual";
+    return;
+  }
+
+  const diff = next - now;
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  clockCd.textContent = `Reinicio en ${pad(h)}:${pad(m)}:${pad(s)}`;
+
+  if (diff <= 1000 && diff >= 0) ejecutarReinicio();
+}
+
+setInterval(tickReloj, 1000);
+
+/* =====================================================================
+   ⏱️ 16) TAREAS TEMPORALES
+   ===================================================================== */
+function renderTemporales() {
+  const ids = Object.keys(temporalesLocal).sort((a, b) => {
+    return (temporalesLocal[a].creadoEn || 0) - (temporalesLocal[b].creadoEn || 0);
+  });
+
+  temporalList.innerHTML = "";
+  temporalCount.textContent = `${ids.length} tarea${ids.length === 1 ? "" : "s"}`;
+
+  if (!ids.length) {
+    temporalList.innerHTML = '<div class="temporal-empty">Aún no hay tareas temporales.</div>';
+    return;
+  }
+
+  ids.forEach(id => {
+    const t = temporalesLocal[id];
+    const div = document.createElement("div");
+    div.className = "temporal-item" + (t.completado ? " completed" : "");
+    div.dataset.id = id;
+    div.innerHTML = `
+      <input type="checkbox" class="temp-chk" ${t.completado ? "checked" : ""}>
+      <span class="temp-texto">${escapeHtml(t.texto || "")}</span>
+      <div class="temp-meta">
+        ${t.asignado ? `<span class="temp-badge">👤 ${escapeHtml(t.asignado)}</span>` : ""}
+        <span class="temp-time">${formatHora(t.creadoEn)}</span>
+        <button class="btn-del temp-del" title="Eliminar temporal">🗑️</button>
+      </div>
+    `;
+    temporalList.appendChild(div);
+    enlazarTemporal(div, id);
+  });
+}
+
+function enlazarTemporal(div, id) {
+  const chk   = div.querySelector(".temp-chk");
+  const btnDel = div.querySelector(".temp-del");
+
+  chk.addEventListener("change", () => {
+    const completado = chk.checked;
+    div.classList.toggle("completed", completado);
+    if (db) update(ref(db, `${RUTA_TEMPORALES}/${id}`), { completado });
+    else {
+      if (temporalesLocal[id]) temporalesLocal[id].completado = completado;
+      guardarLocal();
+    }
+  });
+
+  btnDel.addEventListener("click", () => {
+    if (!confirm("¿Eliminar esta tarea temporal?")) return;
+    if (db) remove(ref(db, `${RUTA_TEMPORALES}/${id}`));
+    else {
+      delete temporalesLocal[id];
+      guardarLocal();
+      renderTemporales();
+    }
+  });
+}
+
+async function agregarTemporal() {
+  const texto = $("#temp-texto").value.trim();
+  const asignado = $("#temp-asignado").value.trim();
+  if (!texto) { toast("Escribe la tarea temporal.", "warning"); return; }
+
+  const nuevo = {
+    texto, asignado, completado: false, creadoEn: Date.now()
+  };
+
+  if (db) {
+    const nuevaRef = push(temporalesRef);
+    await set(nuevaRef, nuevo);
+  } else {
+    const id = "temp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    temporalesLocal[id] = nuevo;
+    guardarLocal();
+    renderTemporales();
+  }
+
+  $("#temp-texto").value = "";
+  $("#temp-asignado").value = "";
+  $("#temp-texto").focus();
+}
+
+/* =====================================================================
+   💬 17) COMENTARIOS
+   ===================================================================== */
+function renderComentarios() {
+  const ids = Object.keys(comentariosLocal).sort((a, b) => {
+    return (comentariosLocal[a].creadoEn || 0) - (comentariosLocal[b].creadoEn || 0);
+  });
+
+  commentsList.innerHTML = "";
+  commentsCount.textContent = `${ids.length} comentario${ids.length === 1 ? "" : "s"}`;
+
+  if (!ids.length) {
+    commentsList.innerHTML = '<div class="comments-empty">Aún no hay comentarios.</div>';
+    return;
+  }
+
+  ids.forEach(id => {
+    const c = comentariosLocal[id];
+    const div = document.createElement("div");
+    div.className = "comment";
+    div.dataset.id = id;
+    div.innerHTML = `
+      <div class="comment-header">
+        <span class="comment-author">${escapeHtml(c.autor || "Anónimo")}</span>
+        <span class="comment-time">${formatFechaHora(c.creadoEn)}</span>
+      </div>
+      <div class="comment-text">${escapeHtml(c.texto || "")}</div>
+      <button class="remove" title="Eliminar comentario">✕</button>
+    `;
+    commentsList.appendChild(div);
+
+    div.querySelector(".remove").addEventListener("click", () => {
+      if (!confirm("¿Eliminar este comentario para todos?")) return;
+      if (db) remove(ref(db, `${RUTA_COMENTARIOS}/${id}`));
+      else {
+        delete comentariosLocal[id];
+        guardarLocal();
+        renderComentarios();
+      }
+    });
+  });
+}
+
+async function agregarComentario() {
+  const autor = $("#comment-autor").value.trim() || "Anónimo";
+  const texto = $("#comment-texto").value.trim();
+  if (!texto) { toast("Escribe un comentario.", "warning"); return; }
+
+  const nuevo = { autor, texto, creadoEn: Date.now() };
+
+  if (db) {
+    const nuevaRef = push(comentariosRef);
+    await set(nuevaRef, nuevo);
+  } else {
+    const id = "com_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    comentariosLocal[id] = nuevo;
+    guardarLocal();
+    renderComentarios();
+  }
+
+  $("#comment-texto").value = "";
+  $("#comment-texto").focus();
+}
+
+/* =====================================================================
+   📝 18) META
+   ===================================================================== */
+let metaTimeout = null;
+function persistMeta() {
+  if (metaTimeout) clearTimeout(metaTimeout);
+  metaTimeout = setTimeout(() => {
+    const data = {
+      titulo: $("#titulo").value,
+      responsable: $("#responsable").value,
+      fechaCreacion: $("#fecha-creacion").value,
+      fechaLimite: $("#fecha-limite").value,
+      categoria: $("#categoria").value,
+      notas: $("#notas").value,
+      revisadoPor: $("#revisado-por").value,
+      firma: $("#firma").value,
+      fechaFirma: $("#fecha-firma").value
+    };
+    if (db) update(metaRef, data);
+    else guardarLocal();
+  }, 400);
+}
+
+/* =====================================================================
+   🎛️ 19) BOTONES Y EVENTOS
+   ===================================================================== */
+$("#btn-agregar").addEventListener("click", (e) => { e.preventDefault(); agregarFila(); });
+$("#btn-marcar").addEventListener("click", (e) => { e.preventDefault(); marcarTodo(); });
+$("#btn-desmarcar").addEventListener("click", (e) => { e.preventDefault(); desmarcarTodo(); });
+$("#btn-imprimir").addEventListener("click", (e) => { e.preventDefault(); window.print(); });
+$("#btn-reiniciar").addEventListener("click", (e) => { e.preventDefault(); reiniciarAhora(); });
+$("#btn-add-team").addEventListener("click", (e) => { e.preventDefault(); agregarMiembro(); });
+$("#btn-add-temp").addEventListener("click", (e) => { e.preventDefault(); agregarTemporal(); });
+$("#btn-add-comment").addEventListener("click", (e) => { e.preventDefault(); agregarComentario(); });
+
+$("#team-nombre").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }
+});
+$("#team-rol").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); agregarMiembro(); }
+});
+$("#temp-texto").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }
+});
+$("#temp-asignado").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }
+});
+$("#comment-texto").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); agregarComentario(); }
+});
+
+$("#team-list").addEventListener("click", (e) => {
+  const btn = e.target.closest(".remove");
+  if (btn) quitarMiembro(btn.dataset.id);
+});
+
+const selModo = $("#reinicio-modo");
+selModo.value = modoReinicio;
+selModo.addEventListener("change", () => {
+  modoReinicio = selModo.value;
+  localStorage.setItem(KEY_MODO, modoReinicio);
+  toast("Modo de reinicio: " + (modoReinicio === "1h" ? "cada hora" : modoReinicio === "24h" ? "diario (00:00)" : "manual"), "info");
+});
+
+["#titulo", "#responsable", "#fecha-creacion", "#fecha-limite", "#categoria",
+ "#notas", "#revisado-por", "#firma", "#fecha-firma"].forEach(sel => {
+  const el = $(sel);
+  el.addEventListener("input", persistMeta);
+  el.addEventListener("change", persistMeta);
+});
+
+/* =====================================================================
+   🏁 20) ARRANQUE
+   ===================================================================== */
+inicializarTema();
+
+document.addEventListener("DOMContentLoaded", () => {
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (!$("#fecha-creacion").value) $("#fecha-creacion").value = hoy;
+  initFirebase();
+  tickReloj();
+});
+</script>
+
+<!-- =====================================================================
+     📘 GUÍA RÁPIDA: 4 PASOS PARA ACTIVAR FIREBASE
+     =====================================================================
+
+  1) CREA EL PROYECTO
+     - https://console.firebase.google.com/ → "Agregar proyecto".
+     - Nómbralo (ej. "checklist-colaborativo") y acepta.
+
+  2) ACTIVA REALTIME DATABASE
+     - Menú lateral → "Compilación" → "Realtime Database" → "Crear base de datos".
+     - Elige ubicación y "Comenzar en modo de prueba".
+     - Copia la URL superior (ej. https://tu-proyecto-default-rtdb.firebaseio.com).
+
+  3) OBTÉN TUS CREDENCIALES
+     - Menú → ⚙️ Configuración del proyecto → pestaña "General".
+     - Baja a "Tus apps" → clic en "</>" (Web) → registra la app.
+     - Copia el objeto `firebaseConfig`.
+     - Asegúrate de incluir `databaseURL` (agrégalo con la URL del paso 2).
+
+  4) PEGA LAS CREDENCIALES Y LISTO
+     - Reemplaza el objeto `firebaseConfig` al inicio del <script>.
+     - Sirve el archivo desde un servidor (Live Server, Netlify, Vercel,
+       GitHub Pages). Firebase no funciona desde file:// por CORS.
+     - Abre en 2 navegadores: verás tareas, equipo, temporales, comentarios
+       y reinicios sincronizados.
+
+     ✅ Reglas mínimas de prueba (Realtime Database → Reglas):
+     {
+       "rules": {
+         "checklist": {
+           ".read": true,
+           ".write": true
+         }
+       }
+     }
+     (Cámbialas a autenticado para producción).
+     ===================================================================== -->
+</body>
+</html>
