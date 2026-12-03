@@ -483,6 +483,23 @@
     transition: width 0.4s ease;
   }
 
+  .priority-pyramid-section { padding: 0 2.5rem 1.5rem; }
+  .priority-pyramid-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; }
+  .priority-pyramid-heading .section-title { margin-bottom: 0.25rem; }
+  .priority-pyramid-hint { color: var(--muted); font-size: 0.85rem; }
+  .priority-pyramid { display: grid; gap: 0.45rem; width: 100%; max-width: 860px; margin: 0.75rem auto 0; }
+  .priority-pyramid-tier { width: var(--pyramid-width); margin: 0 auto; padding: 0.75rem; border: 1px solid var(--priority-border); border-radius: 10px; background: var(--priority-bg); }
+  .priority-pyramid-tier[data-priority="alta"] { --pyramid-width: 58%; --priority-border: #ef4444; --priority-bg: rgba(239, 68, 68, 0.1); }
+  .priority-pyramid-tier[data-priority="media"] { --pyramid-width: 79%; --priority-border: #f59e0b; --priority-bg: rgba(245, 158, 11, 0.1); }
+  .priority-pyramid-tier[data-priority="baja"] { --pyramid-width: 100%; --priority-border: #22c55e; --priority-bg: rgba(34, 197, 94, 0.1); }
+  .priority-pyramid-tier-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.55rem; }
+  .priority-pyramid-tier-header h3 { margin: 0; font-size: 0.95rem; }
+  .priority-pyramid-count { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+  .priority-pyramid-tasks { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; }
+  .priority-pyramid-tasks li { max-width: 100%; padding: 0.35rem 0.55rem; border: 1px solid var(--border); border-radius: 7px; background: var(--card); overflow-wrap: anywhere; font-size: 0.82rem; }
+  .priority-pyramid-tasks small { display: block; color: var(--muted); font-size: 0.72rem; }
+  .priority-pyramid-empty { color: var(--muted); font-size: 0.82rem; }
+
   .notes-section { padding: 0 2.5rem 2rem; }
 
   .notes-section label {
@@ -807,7 +824,7 @@
     body { padding: 1rem 0.5rem; }
     .checklist-header { padding: 1.5rem 1.25rem; flex-direction: column; align-items: flex-start; }
     .header-status { width: 100%; justify-content: space-between; }
-    .meta-grid, .table-wrapper, .notes-section, .sign-section, .toolbar,
+    .meta-grid, .table-wrapper, .notes-section, .sign-section, .toolbar, .priority-pyramid-section,
     .progress-bar-wrapper, .team-section, .temporal-section, .comments-section {
       padding-left: 1.25rem;
       padding-right: 1.25rem;
@@ -902,16 +919,17 @@
     position: fixed;
     inset: 0 0 0 auto;
     z-index: 1001;
-    width: min(440px, 92vw);
+    width: min(760px, 96vw);
     height: 100dvh;
     padding: 1.25rem;
-    overflow-y: auto;
+    overflow: hidden;
     background: var(--card);
     color: var(--text);
     box-shadow: -8px 0 32px rgba(0,0,0,0.18);
     transform: translateX(105%);
     transition: transform 0.25s ease;
   }
+  .sidebar.taquilla-wizard-open, .sidebar.taquilla-verification-open { width: min(1040px, 100vw); }
   .sidebar.is-open { transform: translateX(0); }
   .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
   .sidebar-close { width: 40px; height: 40px; border: 0; border-radius: 8px; background: var(--bg); color: var(--text); font-size: 1.2rem; cursor: pointer; }
@@ -930,12 +948,60 @@
   .cheatsheet-text { width: 100%; min-height: 48vh; margin: 0.8rem 0; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; resize: vertical; background: var(--input-bg); color: var(--text); font: inherit; }
   .sidebar-panel select { margin: 0.5rem 0 1rem; }
   body.sidebar-open { overflow: hidden; }
+  .assistant-widget { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 999; display: grid; justify-items: end; gap: 0.6rem; }
+  .assistant-launcher { padding: 0.7rem 1rem; border: 0; border-radius: 999px; background: var(--primary); color: #fff; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.25); font: inherit; font-weight: 700; cursor: pointer; }
+  .assistant-panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 0.65rem; width: min(390px, calc(100vw - 2rem)); height: min(68dvh, 560px); min-height: 280px; padding: 0.85rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text); box-shadow: 0 12px 36px rgba(15, 23, 42, 0.28); }
+  .assistant-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem; }
+  .assistant-header h2 { font-size: 1rem; }
+  .assistant-header p { color: var(--muted); font-size: 0.75rem; }
+  .assistant-close { flex: 0 0 auto; border: 0; border-radius: 7px; padding: 0.35rem 0.55rem; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+  .assistant-messages { display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; overflow-y: auto; padding: 0.15rem; }
+  .assistant-message { max-width: 94%; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+  .assistant-message p { margin: 0; font-size: 0.84rem; white-space: pre-wrap; }
+  .assistant-message.user { align-self: flex-end; border-color: var(--primary); background: var(--primary); color: #fff; }
+  .assistant-message-action { margin-top: 0.5rem; padding: 0.35rem 0.55rem; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--primary); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .assistant-suggestions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .assistant-suggestions button { padding: 0.3rem 0.45rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--muted); font: inherit; font-size: 0.72rem; cursor: pointer; }
+  .assistant-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.45rem; }
+  .assistant-form input { min-width: 0; padding: 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font: inherit; }
+  .assistant-form button { padding: 0.55rem 0.75rem; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 
   @media (max-width: 600px) {
     .auth-screen { min-height: calc(100vh - 2rem); }
     .auth-card { padding: 1.4rem; }
     .sidebar { width: 100%; padding: 1rem; }
+    .assistant-widget { right: 0.5rem; bottom: 0.5rem; }
+    .assistant-panel { width: calc(100vw - 1rem); height: min(70dvh, 560px); }
     .logout-button { max-width: 100%; }
+    .checklist-container { width: 100%; border-radius: 8px; }
+    .checklist-header { gap: 0.75rem; padding: 1.15rem 1rem; }
+    .checklist-header h1 { font-size: 1.3rem; }
+    .header-status { justify-content: flex-start; gap: 0.5rem; }
+    .clock-box { min-width: 0; align-items: flex-start; padding: 0.4rem 0.6rem; }
+    .clock-time { font-size: 1.05rem; }
+    .meta-grid { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; padding: 1rem; }
+    .team-section, .toolbar, .table-wrapper, .progress-bar-wrapper, .priority-pyramid-section,
+    .temporal-section, .comments-section, .notes-section, .sign-section {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    .team-header { align-items: stretch; }
+    .team-form { width: 100%; }
+    .team-form input, .team-form .btn { flex: 1 1 100%; min-width: 0; }
+    .toolbar > .btn { flex: 1 1 100%; justify-content: center; }
+    .toolbar .task-filter { align-items: stretch; }
+    .task-filter select { min-width: 0; }
+    .table-wrapper { padding-top: 1rem; }
+    #tabla-checklist { min-width: 980px; }
+    .temporal-form input, .temporal-form .btn { flex: 1 1 100%; min-width: 0; }
+    .temporal-item { flex-wrap: wrap; }
+    .temp-texto { flex-basis: calc(100% - 2.5rem); }
+    .temp-meta { padding-left: 2rem; }
+    .comment-form input.autor, .comment-form textarea, .comment-form .btn { flex: 1 1 100%; min-width: 0; }
+    .sign-section { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .priority-pyramid-heading { display: grid; }
+    .priority-pyramid-tier[data-priority="alta"] { --pyramid-width: 68%; }
+    .priority-pyramid-tier[data-priority="media"] { --pyramid-width: 84%; }
     .toolbar .task-filter { width: 100%; }
     .task-filter select { flex: 1; max-width: none; }
   }
@@ -946,18 +1012,19 @@
 
   .header-user { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; font-weight: 600; }
   .sidebar { display: flex; flex-direction: column; }
-  .sidebar-account { display: flex; align-items: center; gap: 0.7rem; padding: 0.8rem; margin-bottom: 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  .sidebar-account { display: flex; flex: 0 0 auto; align-items: center; gap: 0.7rem; padding: 0.8rem; margin-bottom: 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
   .sidebar-account img, .avatar-placeholder { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; object-fit: cover; }
   .avatar-placeholder { display: grid; place-items: center; background: var(--accent-soft); font-size: 1.2rem; }
   .sidebar-account > div { min-width: 0; flex: 1; display: grid; }
   .sidebar-account strong, .sidebar-account small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sidebar-account small { color: var(--muted); font-size: 0.76rem; }
   .profile-shortcut { border: 0; background: transparent; padding: 0.4rem; cursor: pointer; font-size: 1.1rem; }
-  .tool-nav { display: grid; gap: 0.45rem; }
+  .tool-nav { display: grid; flex: 1 1 auto; min-height: 0; align-content: start; gap: 0.45rem; overflow-y: auto; }
   .tool-nav button { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); text-align: left; font: inherit; font-weight: 700; cursor: pointer; }
   .tool-nav button:hover, .tool-nav button.active { border-color: var(--primary); background: var(--accent-soft); color: var(--primary); }
   .tool-nav .downloads-nav-item { margin-top: 0.5rem; border-top: 2px solid var(--border); }
-  .sidebar-content { min-height: 0; flex: 1; overflow-y: auto; }
+  .sidebar-content { min-height: 0; flex: 1 1 auto; overflow-y: auto; }
+  .sidebar-back { display: block; width: 100%; padding: 0.65rem 0; border: 0; background: transparent; color: var(--primary); text-align: left; font: inherit; font-weight: 700; cursor: pointer; }
   .sidebar-panel { padding: 1.25rem 0 1rem; }
   .tool-form { display: grid; gap: 0.55rem; margin: 0.8rem 0 1rem; }
   .tool-form label { font-size: 0.88rem; font-weight: 650; }
@@ -969,6 +1036,14 @@
   .tool-form button { justify-content: center; }
   .two-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .two-fields > div { min-width: 0; display: grid; gap: 0.45rem; }
+  .schedule-grid-title { font-size: 0.88rem; font-weight: 700; }
+  .schedule-grid-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .schedule-grid { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
+  .schedule-grid th, .schedule-grid td { padding: 0.45rem; border-bottom: 1px solid var(--border); }
+  .schedule-grid th { background: var(--thead-bg); color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+  .schedule-grid tbody tr:last-child th, .schedule-grid tbody tr:last-child td { border-bottom: 0; }
+  .schedule-grid .schedule-day { color: var(--text); font-size: 0.82rem; }
+  .schedule-grid input[type="time"] { width: 100%; min-width: 90px; padding: 0.45rem; border: 1px solid var(--border); border-radius: 7px; background: var(--input-bg); color: var(--text); font: inherit; }
   .ops-list { display: grid; gap: 0.65rem; margin-top: 1rem; }
   .ops-card { padding: 0.8rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); overflow-wrap: anywhere; }
   .ops-card h4 { margin-bottom: 0.25rem; }
@@ -977,6 +1052,28 @@
   .ops-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.55rem; }
   .ops-card-actions button, .ops-card-actions select { padding: 0.4rem 0.55rem; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
   .ops-card-actions .remove-operation { color: var(--danger); }
+  .help-priority-level-editor, .help-priority-item-editor { display: grid; gap: 0.5rem; }
+  .help-priority-level-editor input, .help-priority-item-editor input,
+  .help-priority-item-editor textarea, .help-priority-item-editor select {
+    width: 100%; min-width: 0; padding: 0.55rem; border: 1px solid var(--border);
+    border-radius: 7px; background: var(--input-bg); color: var(--text); font: inherit;
+  }
+  .help-priority-pyramid { display: grid; gap: 0.45rem; width: 100%; max-width: 860px; margin: 1rem auto 0; }
+  .help-priority-tier { width: min(var(--pyramid-width), 100%); margin: 0 auto; padding: 0.75rem; border: 1px solid var(--primary); border-radius: 10px; background: var(--accent-soft); }
+  .help-priority-tier-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.55rem; }
+  .help-priority-tier-header h4 { display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.95rem; }
+  .help-priority-dot { width: 0.8rem; height: 0.8rem; flex: 0 0 0.8rem; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+  .help-priority-count { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+  .help-priority-tier-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4rem; }
+  .help-priority-item { flex: 0 1 auto; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--card); overflow: hidden; }
+  .help-priority-item[open] { flex: 1 1 100%; }
+  .help-priority-item-summary { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; max-width: 100%; padding: 0.4rem 0.6rem; cursor: pointer; list-style: none; overflow-wrap: anywhere; font-size: 0.84rem; }
+  .help-priority-item-summary > span { min-width: 0; overflow-wrap: anywhere; }
+  .help-priority-item-summary::-webkit-details-marker { display: none; }
+  .help-priority-item-summary::after { content: "⌄"; flex: 0 0 auto; color: var(--primary); font-size: 0.85rem; transition: transform 0.2s; }
+  .help-priority-item[open] .help-priority-item-summary::after { transform: rotate(180deg); }
+  .help-priority-item-editor { display: grid; gap: 0.5rem; padding: 0.65rem; border-top: 1px solid var(--border); }
+  .help-priority-item-editor textarea { min-height: 58px; resize: vertical; }
   .sidebar-footer { flex: 0 0 auto; padding-top: 0.75rem; margin-top: auto; border-top: 1px solid var(--border); }
   .sidebar-footer .logout-button { width: 100%; justify-content: center; }
   .profile-preview { display: grid; place-items: center; width: 92px; height: 92px; margin: 0.7rem auto; border-radius: 50%; background: var(--accent-soft); font-size: 2rem; overflow: hidden; }
@@ -993,10 +1090,153 @@
   .permission-toggle { display: flex; gap: 0.5rem; align-items: center; font-size: 0.86rem; }
   .permission-toggle input { width: auto; }
   .sidebar-panel select { margin: 0; }
+  .taquilla-wizard { display: grid; gap: 1rem; }
+  .verification-shell { display: grid; gap: 1rem; }
+  .verification-intro { color: var(--muted); }
+  .verification-phase-note { padding: 0.7rem 0.8rem; border: 1px solid var(--primary); border-radius: 8px; background: var(--accent-soft); color: var(--text); font-size: 0.85rem; }
+  .verification-dropzone { display: grid; justify-items: center; gap: 0.3rem; padding: 1.25rem; border: 2px dashed var(--primary); border-radius: 12px; background: var(--bg); text-align: center; }
+  .verification-dropzone-icon { font-size: 1.8rem; }
+  .verification-dropzone p, .verification-dropzone small { color: var(--muted); }
+  .verification-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.65rem; }
+  .verification-metric { display: grid; gap: 0.15rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); }
+  .verification-metric span, .verification-metric small { color: var(--muted); font-size: 0.78rem; }
+  .verification-metric strong { font-size: 1.2rem; }
+  .verification-section { display: grid; gap: 0.65rem; min-width: 0; padding: 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+  .verification-section h4 { margin: 0; }
+  .verification-mapping { display: grid; gap: 0.5rem; }
+  .verification-mapping-row { display: grid; grid-template-columns: minmax(150px, 0.8fr) minmax(180px, 1fr); align-items: center; gap: 0.7rem; }
+  .verification-mapping-row label { font-size: 0.84rem; font-weight: 650; }
+  .verification-mapping-row select, .verification-toolbar input { width: 100%; min-width: 0; padding: 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font: inherit; }
+  .verification-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .verification-toolbar input { flex: 1 1 220px; }
+  .verification-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .verification-table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
+  .verification-table th, .verification-table td { padding: 0.65rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .verification-table th { background: var(--thead-bg); color: var(--muted); font-size: 0.76rem; }
+  .verification-table tbody tr:last-child td { border-bottom: 0; }
+  .verification-id { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 5px; background: var(--accent-soft); color: var(--primary); font-weight: 700; }
+  .verification-agent { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .verification-balance { color: var(--success); font-variant-numeric: tabular-nums; font-weight: 700; }
+  .verification-empty { padding: 1.25rem; color: var(--muted); text-align: center; }
+  @media (max-width: 700px) {
+    .verification-mapping-row { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+    .verification-toolbar { align-items: stretch; }
+    .verification-toolbar > * { width: 100%; }
+  }
+  .wizard-stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; padding: 0; margin: 0 0 0.5rem; list-style: none; }
+  .wizard-stepper li { position: relative; min-width: 0; }
+  .wizard-stepper li:not(:last-child)::after { content: ""; position: absolute; z-index: 0; top: 1.42rem; left: 60%; width: 80%; height: 2px; background: var(--border); }
+  .wizard-stepper button { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.45rem; width: 100%; padding: 0.45rem 0.2rem; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+  .wizard-stepper button:disabled { cursor: default; opacity: 0.65; }
+  .wizard-stepper button[aria-current="step"] { color: var(--primary); }
+  .wizard-step-number { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid var(--border); border-radius: 50%; font-weight: 750; }
+  .wizard-stepper button[aria-current="step"] .wizard-step-number,
+  .wizard-stepper button[aria-current="true"] .wizard-step-number { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .wizard-step-label { font-size: 0.72rem; text-align: center; line-height: 1.2; }
+  .wizard-mobile-progress { display: none; }
+  .wizard-step-content { min-height: 240px; }
+  .wizard-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .wizard-field { display: grid; gap: 0.35rem; min-width: 0; }
+  .wizard-field label, .wizard-field-title { font-size: 0.86rem; font-weight: 700; }
+  .wizard-field input, .wizard-field select { width: 100%; min-width: 0; padding: 0.65rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font: inherit; }
+  .wizard-currencies { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.45rem; }
+  .wizard-currency-toggle, .wizard-switch { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-weight: 700; }
+  .wizard-currency-toggle input, .wizard-switch input { width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
+  .wizard-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.75rem; }
+  .wizard-game-card { display: grid; gap: 0.75rem; padding: 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  .wizard-game-card h4 { margin: 0; }
+  .wizard-card-heading { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .wizard-currency-fields { display: grid; gap: 0.5rem; padding-top: 0.55rem; border-top: 1px solid var(--border); }
+  .wizard-currency-fields h5 { margin: 0; font-size: 0.82rem; }
+  .currency-limits { display: grid; gap: 0.8rem; }
+  .currency-limits-heading { display: grid; gap: 0.25rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border); }
+  .currency-limits-heading h4, .currency-limits-heading p { margin: 0; }
+  .currency-limits-heading p, .currency-limit-source { color: var(--muted); font-size: 0.76rem; }
+  .currency-limit-toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.6rem; }
+  .currency-limit-toggle { display: flex; align-items: center; gap: 0.55rem; min-width: 0; padding: 0.65rem; border: 1px solid var(--border); border-radius: 9px; background: var(--card); cursor: pointer; }
+  .currency-limit-toggle.active { border-color: var(--success); background: var(--accent-soft); }
+  .currency-limit-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--success); }
+  .currency-limit-toggle span { display: grid; gap: 0.15rem; }
+  .currency-limit-toggle small { color: var(--muted); font-size: 0.7rem; }
+  .currency-limit-list { display: grid; gap: 0.75rem; }
+  .currency-limit-card { overflow: hidden; border: 1px solid var(--primary); border-radius: 9px; background: var(--card); }
+  .currency-limit-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); background: var(--bg); }
+  .currency-limit-card-heading small { font-size: 0.72rem; color: var(--muted); }
+  .currency-limit-badge { padding: 0.18rem 0.45rem; border-radius: 5px; background: var(--success); color: #fff; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+  .currency-limit-badge.inherited { background: var(--muted); }
+  .currency-limit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; padding: 0.75rem; }
+  .currency-limit-field { display: grid; gap: 0.25rem; min-width: 0; }
+  .currency-limit-field .wizard-field label { color: var(--muted); font-size: 0.72rem; }
+  .currency-limit-source { margin: 0; }
+  .agent-limits-editor { padding: 0.75rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); }
+  .agent-limits-editor summary { font-weight: 700; cursor: pointer; }
+  .agent-limits-editor > p { color: var(--muted); font-size: 0.82rem; }
+  .agent-limits-currency { display: grid; gap: 0.45rem; padding: 0.65rem 0; border-top: 1px solid var(--border); }
+  .agent-limits-currency h5 { margin: 0; }
+  @media (max-width: 560px) {
+    .currency-limit-fields { grid-template-columns: 1fr; }
+    .currency-limit-card-heading { align-items: flex-start; }
+  }
+  .wizard-navigation { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .wizard-navigation .wizard-next { margin-left: auto; }
+  .wizard-summary { display: grid; gap: 0.35rem; padding: 0.8rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); }
+  .wizard-summary p { margin: 0; overflow-wrap: anywhere; }
+  .catalog-editor { margin: 1rem 0; padding: 0.8rem; border: 1px solid var(--border); border-radius: 9px; }
+  .catalog-editor summary { font-weight: 700; cursor: pointer; }
+  .catalog-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+  .catalog-item > span { flex: 1 1 220px; display: grid; gap: 0.25rem; }
+  .catalog-item input { min-width: 0; padding: 0.45rem; border: 1px solid var(--border); border-radius: 7px; background: var(--input-bg); color: var(--text); font: inherit; }
+  .catalog-item small { color: var(--muted); }
+  .catalog-item button { padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .catalog-item button[data-active="false"] { color: var(--muted); }
+  .wizard-hint { color: var(--muted); font-size: 0.85rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .locker-directory { margin-top: 1.4rem; padding: 1rem; border: 1px solid #334155; border-radius: 12px; background: #0f172a; color: #e2e8f0; }
+  .locker-directory-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; margin-bottom: 0.8rem; }
+  .locker-directory-heading h4 { margin: 0; }
+  .locker-directory-heading p { margin: 0.2rem 0 0; color: #94a3b8; }
+  .locker-directory-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 0.8rem; }
+  .locker-directory .wizard-field label { color: #cbd5e1; }
+  .locker-directory .wizard-field input { border-color: #334155; background: #1e293b; color: #e2e8f0; }
+  .locker-table-wrap { overflow-x: auto; border: 1px solid #334155; border-radius: 9px; }
+  .locker-table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; }
+  .locker-table th { padding: 0.7rem; background: #0f172a; color: #94a3b8; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .locker-table td { padding: 0.7rem; border-top: 1px solid #334155; vertical-align: middle; }
+  .locker-table tbody tr { background: #1e293b; }
+  .locker-table tbody tr:hover { background: #263449; }
+  .locker-id-badge, .locker-agent-badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.5rem; border-radius: 7px; background: rgba(148, 163, 184, 0.16); color: #cbd5e1; font-weight: 700; white-space: nowrap; }
+  .locker-name { color: #60a5fa; font-weight: 750; }
+  .locker-agent-badge { background: rgba(37, 99, 235, 0.2); color: #bfdbfe; font-weight: 600; }
+  .locker-directory-actions { display: flex; gap: 0.35rem; }
+  .locker-directory-actions button, .locker-load-more, .locker-directory-heading .btn { padding: 0.45rem 0.6rem; border: 1px solid #334155; border-radius: 7px; background: #1e293b; color: #e2e8f0; font: inherit; cursor: pointer; }
+  .locker-directory-actions .remove { color: #fca5a5; }
+  .locker-load-more { display: block; width: 100%; margin-top: 0.65rem; }
+  .locker-directory .wizard-hint, .locker-directory .sidebar-empty { color: #94a3b8; }
+  [hidden] { display: none !important; }
 
   @media (max-width: 600px) {
     .sidebar { width: 100%; }
     .header-user { display: none; }
+    .sidebar.taquilla-wizard-open, .sidebar.taquilla-verification-open { width: 100%; }
+    .wizard-stepper { display: none; }
+    .wizard-mobile-progress { display: grid; gap: 0.45rem; }
+    .wizard-progress-track { height: 5px; overflow: hidden; border-radius: 99px; background: var(--border); }
+    .wizard-progress-track span { display: block; height: 100%; background: var(--primary); transition: width 0.2s ease; }
+    .wizard-mobile-title { margin: 0; font-size: 0.9rem; }
+    .wizard-fields { grid-template-columns: 1fr; }
+    .wizard-navigation .btn { flex: 1; min-height: 46px; }
+    .locker-directory { padding: 0.65rem; }
+    .locker-directory-filters { grid-template-columns: 1fr; }
+    .locker-directory-heading > button { width: 100%; justify-content: center; }
+    .locker-table-wrap { overflow: visible; border: 0; }
+    .locker-table { min-width: 0; border-collapse: separate; border-spacing: 0; }
+    .locker-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .locker-table tbody { display: grid; gap: 0.6rem; }
+    .locker-table tbody tr { display: grid; padding: 0.45rem; border: 1px solid #334155; border-radius: 9px; }
+    .locker-table td { display: grid; grid-template-columns: minmax(5.5rem, 0.7fr) minmax(0, 1.3fr); gap: 0.55rem; padding: 0.45rem; border: 0; overflow-wrap: anywhere; }
+    .locker-table td::before { content: attr(data-label); color: #94a3b8; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .locker-agent-badge { white-space: normal; }
+    .locker-directory-actions { flex-wrap: wrap; }
   }
 
 </style>
@@ -1138,6 +1378,14 @@
     </div>
   </div>
 
+  <section class="priority-pyramid-section" aria-labelledby="priority-pyramid-title">
+    <div class="priority-pyramid-heading">
+      <h2 class="section-title" id="priority-pyramid-title">🔺 Pirámide de prioridades</h2>
+      <p class="priority-pyramid-hint">Tareas ordenadas de mayor a menor prioridad.</p>
+    </div>
+    <div class="priority-pyramid" id="priority-pyramid" aria-label="Tareas agrupadas por prioridad"></div>
+  </section>
+
   <section class="temporal-section">
     <div class="temporal-header">
       <h2 class="section-title">⏱️ Tareas Temporales</h2>
@@ -1193,15 +1441,42 @@
 
 <datalist id="lista-miembros"></datalist>
 <div class="toast-container" id="toast-container"></div>
+<div class="assistant-widget" id="assistant-widget">
+  <section class="assistant-panel" id="assistant-panel" role="dialog" aria-labelledby="assistant-title" hidden>
+    <header class="assistant-header">
+      <div>
+        <h2 id="assistant-title">Asistente del checklist</h2>
+        <p>Guía y consulta datos disponibles en tu cuenta.</p>
+      </div>
+      <button class="assistant-close" id="assistant-close" type="button" aria-label="Cerrar asistente">✕</button>
+    </header>
+    <div class="assistant-messages" id="assistant-messages" aria-live="polite"></div>
+    <div class="assistant-suggestions" id="assistant-suggestions">
+      <button type="button" data-assistant-query="¿Qué datos hay disponibles?">Resumen de datos</button>
+      <button type="button" data-assistant-query="Muéstrame mis tareas pendientes">Mis pendientes</button>
+      <button type="button" data-assistant-query="¿Cómo se llama la tarea 1?">Nombre de la tarea 1</button>
+      <button type="button" data-assistant-query="¿Qué tareas tienen máxima prioridad?">Máxima prioridad</button>
+      <button type="button" data-assistant-query="¿Qué prioridades de ayuda hay?">Prioridades de ayuda</button>
+      <button type="button" data-assistant-query="Llévame a taquillas especiales">Taquillas</button>
+      <button type="button" data-assistant-query="¿Qué horarios hay?">Horarios</button>
+    </div>
+    <form class="assistant-form" id="assistant-form">
+      <label class="sr-only" for="assistant-input">Pregunta al asistente</label>
+      <input id="assistant-input" type="text" maxlength="400" autocomplete="off" placeholder="Escribe una pregunta...">
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+  <button class="assistant-launcher" id="assistant-toggle" type="button" aria-controls="assistant-panel" aria-expanded="false">🤖 Asistente</button>
+</div>
 </div>
 
 <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
 <aside class="sidebar" id="sidebar" role="dialog" aria-label="Herramientas operativas" aria-modal="true" aria-hidden="true">
   <header class="sidebar-header">
-    <h2>Menú de trabajo</h2>
+    <h2 id="sidebar-heading">Menú de trabajo</h2>
     <button class="sidebar-close" id="btn-close-sidebar" type="button" aria-label="Cerrar menú">✕</button>
   </header>
-  <div class="sidebar-account">
+  <div class="sidebar-account" id="sidebar-account">
     <img id="sidebar-avatar" alt="" src="" hidden>
     <span class="avatar-placeholder" id="sidebar-avatar-placeholder">👤</span>
     <div><strong id="sidebar-username">Usuario</strong><small id="user-email"></small></div>
@@ -1210,23 +1485,31 @@
   <nav class="tool-nav" aria-label="Herramientas de trabajo">
     <button type="button" data-sidebar-tab="assignments">📚 <span>Tareas de asignatura</span></button>
     <button type="button" data-sidebar-tab="bugs">🐞 <span>Reportar bugs</span></button>
-    <button type="button" data-sidebar-tab="schedules">🖨️ <span>Horarios</span></button>
+    <button type="button" data-sidebar-tab="schedules">📄 <span>Horarios</span></button>
+    <button type="button" data-priority-pyramid-nav>🔺 <span>Prioridades de tareas</span></button>
+    <button type="button" data-sidebar-tab="help-priorities">🆘 <span>Prioridades de ayuda</span></button>
     <button type="button" data-sidebar-tab="lockers">🎟️ <span>Taquillas especiales</span></button>
+    <button type="button" data-sidebar-tab="locker-verification">📥 <span>Verificación de taquillas</span></button>
     <button type="button" data-sidebar-tab="limits">📊 <span>Límites y comisiones</span></button>
     <button type="button" data-sidebar-tab="personal">✅ <span>Tareas personales</span></button>
     <button type="button" data-sidebar-tab="admin" id="admin-nav-item" hidden>🛡️ <span>Usuarios y permisos</span></button>
-    <button type="button" data-sidebar-tab="profile">👤 <span>Mi perfil</span></button>
-    <button type="button" data-sidebar-tab="cheatsheet">📝 <span>Chuleta general</span></button>
+    <button type="button" data-sidebar-tab="cheatsheet">📝 <span>Chuleta personal</span></button>
     <button type="button" data-sidebar-tab="filters">🔎 <span>Filtros</span></button>
     <button type="button" data-sidebar-tab="downloads" class="downloads-nav-item">📥 <span>Recursos de descarga</span></button>
   </nav>
-  <div class="sidebar-content">
+  <div class="sidebar-content" id="sidebar-content" hidden>
+  <button type="button" class="sidebar-back" id="btn-sidebar-back">← Volver al menú</button>
   <section class="sidebar-panel" data-sidebar-panel="assignments" hidden>
     <h3>Tareas de asignatura</h3>
-    <p class="sidebar-hint">Agrega tareas y compártelas por WhatsApp.</p>
+    <p class="sidebar-hint">Cada tarea solo será visible para quien la asigna, el administrador y la persona asignada.</p>
+    <p class="sidebar-hint" id="assignment-status" role="status" hidden></p>
     <div class="tool-form">
       <label for="assignment-subject">Asignatura</label>
       <input id="assignment-subject" type="text" maxlength="100" placeholder="Ej. Matemáticas">
+      <label for="assignment-assignee">Asignar a</label>
+      <select id="assignment-assignee" required>
+        <option value="">Cargando usuarios...</option>
+      </select>
       <label for="assignment-title">Tarea</label>
       <input id="assignment-title" type="text" maxlength="180" placeholder="Describe la tarea">
       <label for="assignment-date">Fecha de entrega</label>
@@ -1251,17 +1534,43 @@
     <div class="ops-list" id="bug-list"></div>
   </section>
 
+  <section class="sidebar-panel" data-sidebar-panel="help-priorities" hidden>
+    <h3>Prioridades de ayuda</h3>
+    <p class="sidebar-hint">Administra sus niveles y solicitudes por separado de las prioridades de tareas.</p>
+    <p class="sidebar-hint" id="help-priority-permission-note"></p>
+    <div class="help-priority-pyramid" id="help-priority-pyramid" aria-label="Pirámide de prioridades de ayuda"></div>
+    <div class="tool-form">
+      <label for="help-priority-level-name">Nuevo nivel</label>
+      <input id="help-priority-level-name" type="text" maxlength="60" placeholder="Ej. Urgente">
+      <button class="btn btn-outline" id="btn-add-help-priority-level" type="button">Agregar nivel</button>
+    </div>
+    <div class="ops-list" id="help-priority-level-list" aria-label="Niveles de prioridad de ayuda"></div>
+    <div class="tool-form">
+      <label for="help-priority-item-title">Necesidad de ayuda</label>
+      <input id="help-priority-item-title" type="text" maxlength="160" placeholder="Describe qué ayuda se necesita">
+      <label for="help-priority-item-level">Nivel de prioridad</label>
+      <select id="help-priority-item-level"></select>
+      <label for="help-priority-item-details">Detalles (opcional)</label>
+      <textarea id="help-priority-item-details" maxlength="1000" placeholder="Información adicional"></textarea>
+      <button class="btn btn-primary" id="btn-add-help-priority-item" type="button">Agregar a la pirámide</button>
+    </div>
+  </section>
+
   <section class="sidebar-panel" data-sidebar-panel="schedules" hidden>
     <h3>Horarios</h3>
     <p class="sidebar-hint" id="schedule-permission-note">Solo usuarios autorizados pueden cambiar horarios.</p>
     <div class="tool-form">
       <label for="schedule-title">Actividad / impresora</label>
       <input id="schedule-title" type="text" maxlength="120" placeholder="Nombre">
-      <label for="schedule-date">Fecha</label>
-      <input id="schedule-date" type="date">
-      <div class="two-fields">
-        <div><label for="schedule-start">Desde</label><input id="schedule-start" type="time"></div>
-        <div><label for="schedule-end">Hasta</label><input id="schedule-end" type="time"></div>
+      <span class="schedule-grid-title">Horario semanal · hasta 2 horarios por día</span>
+      <div class="schedule-grid-wrap">
+        <table class="schedule-grid" aria-label="Horario semanal de lunes a domingo">
+          <thead>
+            <tr><th rowspan="2" scope="col">Día</th><th colspan="2" scope="colgroup">Horario 1 · Maria</th><th colspan="2" scope="colgroup">Horario 2 · Jose</th></tr>
+            <tr><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Desde</th><th scope="col">Hasta</th></tr>
+          </thead>
+          <tbody id="schedule-grid-body"></tbody>
+        </table>
       </div>
       <label for="schedule-details">Notas</label>
       <textarea id="schedule-details" maxlength="2000" placeholder="Detalles del horario"></textarea>
@@ -1272,16 +1581,131 @@
 
   <section class="sidebar-panel" data-sidebar-panel="lockers" hidden>
     <h3>Taquillas especiales</h3>
-    <div class="tool-form">
-      <label for="locker-title">Descripción / referencia</label>
-      <input id="locker-title" type="text" maxlength="120" placeholder="Taquilla especial">
-      <label for="locker-number">Número o ubicación</label>
-      <input id="locker-number" type="text" maxlength="80" placeholder="Número / zona">
-      <label for="locker-details">Notas</label>
-      <textarea id="locker-details" maxlength="2000"></textarea>
-      <button class="btn btn-primary" id="btn-add-locker" type="button">Agregar taquilla</button>
+    <section class="locker-directory" aria-labelledby="locker-directory-title">
+      <div class="locker-directory-heading">
+        <div>
+          <h4 id="locker-directory-title">Directorio de taquillas</h4>
+          <p id="locker-directory-count" class="wizard-hint" aria-live="polite"></p>
+        </div>
+        <button class="btn btn-outline" id="btn-export-lockers" type="button">Exportar Excel / CSV</button>
+      </div>
+      <div class="locker-directory-filters">
+        <div class="wizard-field">
+          <label for="locker-filter-name">Nombre de taquilla / usuario</label>
+          <input id="locker-filter-name" type="search" placeholder="Buscar por nombre">
+        </div>
+        <div class="wizard-field">
+          <label for="locker-filter-agent">Agente responsable</label>
+          <input id="locker-filter-agent" type="search" placeholder="Buscar por agente">
+        </div>
+      </div>
+      <div class="locker-table-wrap">
+        <table class="locker-table">
+          <thead><tr>
+            <th scope="col">ID</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Agente</th>
+            <th scope="col">Monedas</th>
+            <th scope="col">Último ajuste</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr></thead>
+          <tbody id="locker-table-body"></tbody>
+        </table>
+      </div>
+      <p class="sidebar-empty" id="locker-directory-empty" hidden>No hay taquillas que coincidan con los filtros.</p>
+      <button class="btn btn-outline locker-load-more" id="btn-load-more-lockers" type="button" hidden>Mostrar más</button>
+    </section>
+    <div class="taquilla-wizard" id="taquilla-wizard">
+      <ol class="wizard-stepper" id="taquilla-stepper" aria-label="Pasos de configuración"></ol>
+      <div class="wizard-mobile-progress" id="taquilla-mobile-progress"></div>
+      <div class="wizard-step-content" id="taquilla-step-content" aria-live="polite"></div>
+      <div class="wizard-navigation">
+        <button class="btn btn-outline" id="taquilla-prev" type="button">Atrás</button>
+        <button class="btn btn-outline" id="taquilla-cancel-edit" type="button" hidden>Cancelar edición</button>
+        <button class="btn btn-primary wizard-next" id="taquilla-next" type="button">Siguiente</button>
+        <button class="btn btn-success wizard-next" id="taquilla-save" type="button" hidden>Guardar configuración</button>
+      </div>
     </div>
-    <div class="ops-list" id="locker-list"></div>
+    <details class="catalog-editor" id="locker-catalog-editor" hidden>
+      <summary>Administrar catálogo de juegos</summary>
+      <p class="wizard-hint">Solo el administrador puede agregar, renombrar o activar juegos. Los cambios se comparten en tiempo real.</p>
+      <div class="tool-form">
+        <label for="catalog-game-name">Nombre del juego</label>
+        <input id="catalog-game-name" type="text" maxlength="80" placeholder="Ej. Triple Zulia">
+        <label for="catalog-game-category">Categoría</label>
+        <select id="catalog-game-category">
+          <option value="tripes">Tripes</option>
+          <option value="animalitos">Animalitos</option>
+          <option value="deportes">Deportes</option>
+        </select>
+        <button class="btn btn-outline" id="btn-add-catalog-game" type="button">Agregar al catálogo</button>
+      </div>
+      <div id="catalog-game-list"></div>
+    </details>
+  </section>
+
+  <section class="sidebar-panel" data-sidebar-panel="locker-verification" hidden>
+    <h3>Verificación y control de taquillas</h3>
+    <div class="verification-shell">
+      <p class="verification-intro">Carga y revisa los saldos, agentes y estados de las taquillas.</p>
+      <p class="verification-phase-note" role="status">Fase 1: estructura visual. La carga, el mapeo y la conexión a Supabase se habilitarán en fases siguientes.</p>
+
+      <section class="verification-dropzone" aria-label="Carga de archivo Excel">
+        <span class="verification-dropzone-icon" aria-hidden="true">📄</span>
+        <strong>Arrastra aquí tu archivo o selecciónalo</strong>
+        <p>Formatos previstos: XLSX, XLS y CSV</p>
+        <input id="verification-file" type="file" accept=".xlsx,.xls,.csv" aria-label="Seleccionar archivo Excel" disabled>
+        <small>La selección de archivos se habilitará en la fase de lectura de Excel.</small>
+      </section>
+
+      <section class="verification-section" aria-labelledby="verification-mapping-title">
+        <h4 id="verification-mapping-title">Mapeo de columnas</h4>
+        <p class="verification-intro">Asocia cada campo de Supabase con una columna del archivo.</p>
+        <div class="verification-mapping">
+          <div class="verification-mapping-row"><label for="verification-map-id">ID de taquilla</label><select id="verification-map-id" disabled><option>Esperando columnas del archivo</option></select></div>
+          <div class="verification-mapping-row"><label for="verification-map-name">Nombre de taquilla</label><select id="verification-map-name" disabled><option>Esperando columnas del archivo</option></select></div>
+          <div class="verification-mapping-row"><label for="verification-map-agent">Agente</label><select id="verification-map-agent" disabled><option>Esperando columnas del archivo</option></select></div>
+          <div class="verification-mapping-row"><label for="verification-map-balance">Saldo actual</label><select id="verification-map-balance" disabled><option>Esperando columnas del archivo</option></select></div>
+          <div class="verification-mapping-row"><label for="verification-map-currency">Moneda</label><select id="verification-map-currency" disabled><option>Esperando columnas del archivo</option></select></div>
+          <div class="verification-mapping-row"><label for="verification-map-status">Estatus</label><select id="verification-map-status" disabled><option>Esperando columnas del archivo</option></select></div>
+          <div class="verification-mapping-row"><label for="verification-map-last-access">Último acceso</label><select id="verification-map-last-access" disabled><option>Esperando columnas del archivo</option></select></div>
+          <div class="verification-mapping-row"><label for="verification-map-registration">Fecha de registro</label><select id="verification-map-registration" disabled><option>Esperando columnas del archivo</option></select></div>
+        </div>
+        <button class="btn btn-outline" id="verification-save-mapping" type="button" disabled>Guardar mapeo</button>
+      </section>
+
+      <div class="verification-summary" aria-label="Resumen de la verificación">
+        <article class="verification-metric"><span>Insertados</span><strong id="verification-inserted-count">—</strong><small>Registros nuevos</small></article>
+        <article class="verification-metric"><span>Actualizados</span><strong id="verification-updated-count">—</strong><small>Registros existentes</small></article>
+        <article class="verification-metric"><span>Errores</span><strong id="verification-error-count">—</strong><small>Filas por revisar</small></article>
+      </div>
+
+      <section class="verification-section" aria-labelledby="verification-dashboard-title">
+        <div class="verification-toolbar">
+          <h4 id="verification-dashboard-title">Taquillas</h4>
+          <input id="verification-search" type="search" placeholder="Buscar ID, nombre o agente..." aria-label="Buscar taquillas" disabled>
+          <button class="btn btn-outline" id="verification-export" type="button" disabled>Exportar Excel</button>
+        </div>
+        <div class="verification-table-wrap">
+          <table class="verification-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Taquilla</th>
+                <th scope="col">Agente</th>
+                <th scope="col">Saldo</th>
+                <th scope="col">Moneda</th>
+                <th scope="col">Estatus</th>
+                <th scope="col">Último acceso</th>
+                <th scope="col">Fecha de registro</th>
+              </tr>
+            </thead>
+            <tbody id="verification-table-body"></tbody>
+          </table>
+          <p class="verification-empty" id="verification-empty-state">Todavía no hay taquillas cargadas.</p>
+        </div>
+      </section>
+    </div>
   </section>
 
   <section class="sidebar-panel" data-sidebar-panel="limits" hidden>
@@ -1318,6 +1742,7 @@
   <section class="sidebar-panel" data-sidebar-panel="admin" id="admin-panel" hidden>
     <h3>Usuarios y permisos</h3>
     <p class="sidebar-hint">El estado en línea se actualiza en tiempo real.</p>
+    <p class="sidebar-hint" id="admin-status" role="status" hidden></p>
     <button class="btn btn-outline" id="btn-refresh-users" type="button">Actualizar usuarios</button>
     <div class="ops-list" id="admin-user-list"></div>
   </section>
@@ -1346,9 +1771,9 @@
   </section>
 
   <section class="sidebar-panel" data-sidebar-panel="cheatsheet" hidden>
-    <h3>Chuleta general</h3>
-    <p class="sidebar-hint">Notas compartidas para el equipo.</p>
-    <textarea id="chuleta-text" class="cheatsheet-text" maxlength="20000" placeholder="Reglas, contactos o notas importantes..."></textarea>
+    <h3>Chuleta personal</h3>
+    <p class="sidebar-hint">Solo tú puedes ver y editar estas notas.</p>
+    <textarea id="chuleta-text" class="cheatsheet-text" maxlength="20000" placeholder="Tus reglas, contactos o notas importantes..."></textarea>
   </section>
 
   <section class="sidebar-panel" data-sidebar-panel="filters" hidden>
@@ -1401,15 +1826,60 @@ let recursosLocales = {};
 const registrosOperativos = {
   tarea_asignatura: {},
   horario: {},
+  prioridades_ayuda: {},
   taquilla_especial: {},
   limite_comision: {}
 };
+const limitesAgente = {};
+const MONEDAS_TAQUILLA = ["USD", "VES", "COP", "CLP"];
+const PASOS_TAQUILLA = [
+  "Datos y acceso",
+  "Juegos y comisiones",
+  "Límites",
+  "Cupos",
+  "Deportes"
+];
+const CATALOGO_TAQUILLA_INICIAL = {
+  juegos: [
+    { id: "triple-oro", nombre: "Triple de Oro", categoria: "tripes", operador: "Ganemos Operador", activo: true },
+    { id: "triple-zulia", nombre: "Triple Zulia", categoria: "tripes", operador: "Grupo Banklot", activo: true },
+    { id: "triple-tachira", nombre: "Triple Táchira", categoria: "tripes", operador: "Grupo Banklot", activo: true },
+    { id: "triple-caliente", nombre: "Triple Caliente", categoria: "tripes", operador: "Grupo Banklot", activo: true },
+    { id: "triple-caracas", nombre: "Triple Caracas", categoria: "tripes", operador: "Grupo Banklot", activo: true },
+    { id: "triple-zamorano", nombre: "Triple Zamorano", categoria: "tripes", operador: "Grupo Banklot", activo: true },
+    { id: "triple-chance", nombre: "Triple Chance", categoria: "tripes", operador: "Grupo Banklot", activo: true },
+    { id: "trinapa", nombre: "Triñapa", categoria: "tripes", operador: "Proveedor 2 (Lotto)", activo: true },
+    { id: "trio-activo", nombre: "Trío Activo", categoria: "tripes", operador: "Proveedor 2 (Lotto)", activo: true },
+    { id: "zoologico-millonario", nombre: "Zoológico Millonario", categoria: "animalitos", operador: "Ganemos Operador", activo: true },
+    { id: "foca-millonaria", nombre: "La Foca Millonaria", categoria: "animalitos", operador: "Ganemos Operador", activo: true },
+    { id: "granjita", nombre: "La Granjita", categoria: "animalitos", operador: "Premier Plus", activo: true },
+    { id: "guacharito", nombre: "Guacharito", categoria: "animalitos", operador: "Grupo Banklot", activo: true },
+    { id: "lotto-activo", nombre: "Lotto Activo", categoria: "animalitos", operador: "Proveedor 2 (Lotto)", activo: true },
+    { id: "granja-millonaria", nombre: "Granja Millonaria", categoria: "animalitos", operador: "Proveedor 2 (Lotto)", activo: true },
+    { id: "jungla-millonaria", nombre: "Jungla Millonaria", categoria: "animalitos", operador: "Proveedor 2 (Lotto)", activo: true },
+    { id: "gm-granjazo", nombre: "GM Granjazo", categoria: "animalitos", operador: "Proveedor 2 (Lotto)", activo: true },
+    { id: "guacharo-activo", nombre: "Guácharo Activo", categoria: "animalitos", operador: "Grupo Banklot", activo: true },
+    { id: "parley", nombre: "Parley", categoria: "deportes", operador: "Proveedor 2 (Lotto)", activo: true }
+  ]
+};
+const OPERADORES_TAQUILLA = ["Ganemos Operador", "Grupo Banklot", "Premier Plus", "Proveedor 2 (Lotto)"];
+const TAQUILLA_DIRECTORY_PAGE_SIZE = 15;
+let taquillaCatalogo = JSON.parse(JSON.stringify(CATALOGO_TAQUILLA_INICIAL));
+let taquillaCatalogoLoaded = false;
+let taquillaWizard = crearEstadoTaquilla();
+let taquillaWizardStep = 0;
+let taquillaEditingId = null;
+let taquillaDirectoryLimit = TAQUILLA_DIRECTORY_PAGE_SIZE;
 let reportesBug = {};
 let tareasPersonales = {};
 let usuariosAdmin = [];
+let usuariosAsignables = [];
+let asignacionesProtegidas = false;
+let adminPermissionsRpcReady = false;
 let usuariosEnLinea = new Set();
 let currentSession = null;
 let currentProfile = { username: "", avatar_path: null };
+let assistantDataUserId = null;
 let userPermissions = { can_manage_schedules: false, full_page_access: false };
 let isAdmin = false;
 let presenceChannel = null;
@@ -1501,9 +1971,23 @@ function actualizarModoAuth() {
 async function cambiarSesion(session) {
   const userId = session?.user?.id || null;
   if (userId === currentUserId && (userId === null || realtimeChannel)) return;
+  assistantDataUserId = null;
+  if (userId !== currentUserId) {
+    limpiarHistorialAsistente();
+    tareasPersonales = {};
+    reportesBug = {};
+    usuariosAdmin = [];
+    currentProfile = { username: "", avatar_path: null };
+  }
+  clearTimeout(chuletaTimeout);
+  $("#chuleta-text").value = "";
   currentSession = session;
   currentUserId = userId;
+  usuariosAsignables = [];
+  asignacionesProtegidas = false;
+  adminPermissionsRpcReady = false;
   isAdmin = Boolean(session?.user?.email && ADMIN_EMAILS.includes(session.user.email.toLowerCase()));
+  $("#admin-nav-item").hidden = !isAdmin;
   $("#login-screen").hidden = Boolean(userId);
   $("#app-content").hidden = !userId;
   $("#user-email").textContent = session?.user?.email || "";
@@ -1520,8 +2004,14 @@ async function cambiarSesion(session) {
   } else {
     currentSession = null;
     isAdmin = false;
+    usuariosAsignables = [];
+    asignacionesProtegidas = false;
+    adminPermissionsRpcReady = false;
     currentProfile = { username: "", avatar_path: null };
     userPermissions = { can_manage_schedules: false, full_page_access: false };
+    $("#assignment-assignee").innerHTML = '<option value="">Inicia sesión para cargar usuarios</option>';
+    $("#assignment-status").hidden = true;
+    mostrarMenuSidebar();
     setStatus(false);
     closeSidebar();
   }
@@ -1623,6 +2113,9 @@ async function initSupabase() {
     temporalesLocal = {};
     comentariosLocal = {};
     recursosLocales = {};
+    taquillaCatalogo = JSON.parse(JSON.stringify(CATALOGO_TAQUILLA_INICIAL));
+    taquillaCatalogoLoaded = false;
+    Object.keys(limitesAgente).forEach(id => delete limitesAgente[id]);
     Object.values(registrosOperativos).forEach(records => {
       Object.keys(records).forEach(id => delete records[id]);
     });
@@ -1634,7 +2127,14 @@ async function initSupabase() {
       if (row.tipo === 'comentario') comentariosLocal[itemId] = row.datos;
       if (row.tipo === 'recurso') recursosLocales[itemId] = row.datos;
       if (registrosOperativos[row.tipo]) registrosOperativos[row.tipo][itemId] = row.datos;
-      if (row.tipo === 'chuleta') $("#chuleta-text").value = row.datos?.texto ?? "";
+      if (row.tipo === "limite_agente") limitesAgente[itemId] = row.datos;
+      if (row.tipo === "taquilla_catalogo" && itemId === "catalogo") {
+        taquillaCatalogo = normalizarCatalogoTaquillas(row.datos);
+        taquillaCatalogoLoaded = true;
+      }
+      if (row.tipo === 'chuleta' && row.datos?.creadoPor === currentUserId) {
+        $("#chuleta-text").value = row.datos?.texto ?? "";
+      }
       if (row.tipo === 'meta') {
         const m = row.datos;
         if (m.titulo !== undefined) $("#titulo").value = m.titulo;
@@ -1658,15 +2158,19 @@ async function initSupabase() {
     renderComentarios();
     renderRecursos();
     Object.keys(registrosOperativos).forEach(renderRegistrosOperativos);
+    renderCatalogoTaquillas();
+    renderTaquillaWizard();
     actualizarFiltroResponsable();
     actualizarProgresoLocal();
     setStatus(checklistLoaded);
+    await cargarUsuariosAsignables();
     await cargarPerfilYPermisos();
     await cargarTareasPersonales();
     await cargarReportesBug();
     suscribirHerramientasEnTiempoReal();
     aplicarPermisosInterfaz();
     if (isAdmin) await cargarUsuariosAdmin();
+    assistantDataUserId = currentUserId;
 
   } catch (e) {
     console.error(e);
@@ -1677,6 +2181,8 @@ async function initSupabase() {
 
 function puedeEditarTipo(tipo) {
   if (!currentUserId || !isConnected) return false;
+  if (tipo === "chuleta") return true;
+  if (tipo === "taquilla_catalogo" || tipo === "limite_agente") return isAdmin;
   if (isAdmin) return true;
   return tipo === "horario"
     ? Boolean(userPermissions.can_manage_schedules)
@@ -1752,14 +2258,24 @@ function aplicarPermisosInterfaz() {
   disable(".temporal-form input, .temporal-form button, .temporal-list input, .temporal-list button", !canEdit);
   disable(".comment-form input, .comment-form textarea, .comment-form button, .comment .remove", !canEdit);
   disable(".notes-section textarea, .sign-section input", !canEdit);
-  disable("#resource-title, #resource-url, #btn-add-resource, .resource-delete, #chuleta-text", !canEdit);
-  disable("#assignment-subject, #assignment-title, #assignment-date, #assignment-details, #btn-add-assignment", !canEdit);
-  disable("#locker-title, #locker-number, #locker-details, #btn-add-locker", !canEdit);
+  disable("#resource-title, #resource-url, #btn-add-resource, .resource-delete", !canEdit);
+  disable("#chuleta-text", !currentUserId || !isConnected);
+  const canManageAssignments = canEdit && asignacionesProtegidas && usuariosAsignables.length > 0;
+  disable("#assignment-subject, #assignment-assignee, #assignment-title, #assignment-date, #assignment-details, #btn-add-assignment", !canManageAssignments);
+  disable("#taquilla-step-content input, #taquilla-step-content select, #taquilla-save", !canEdit);
   disable("#limit-title, #limit-amount, #limit-commission, #limit-details, #btn-add-limit", !canEdit);
-  disable("#schedule-title, #schedule-date, #schedule-start, #schedule-end, #schedule-details, #btn-add-schedule", !canAdjustSchedules);
+  disable("#schedule-title, #schedule-grid-body input, #schedule-details, #btn-add-schedule", !canAdjustSchedules);
+  disable("#help-priority-level-name, #btn-add-help-priority-level, #help-priority-item-title, #help-priority-item-level, #help-priority-item-details, #btn-add-help-priority-item", !puedeEditarTipo("prioridades_ayuda"));
+  $("#help-priority-permission-note").textContent = puedeEditarTipo("prioridades_ayuda")
+    ? "Tienes permiso para editar los niveles y las solicitudes de ayuda."
+    : "Puedes consultar la pirámide; solo usuarios autorizados pueden modificarla.";
+  actualizarPermisosPrioridadesAyuda();
   $("#schedule-permission-note").textContent = canAdjustSchedules
     ? "Tienes permiso para crear y modificar horarios."
     : "Puedes consultar los horarios; solo usuarios autorizados pueden cambiarlos.";
+  $("#locker-catalog-editor").hidden = !isAdmin;
+  renderCatalogoTaquillas();
+  renderDirectorioTaquillas();
   $("#btn-share-assignments").disabled = !Object.keys(registrosOperativos.tarea_asignatura).length;
 }
 
@@ -1833,14 +2349,112 @@ function suscribirHerramientasEnTiempoReal() {
 
 async function cargarUsuariosAdmin() {
   if (!isAdmin) return;
-  const { data, error } = await supabase.functions.invoke("admin-users", { body: { action: "list" } });
+  const status = $("#admin-status");
+  const container = $("#admin-user-list");
+  status.hidden = true;
+  const { data, error } = await supabase.rpc("admin_list_checklist_users");
   if (error) {
     console.error("Error consultando usuarios admin:", error);
-    toast(`No se pudieron consultar los usuarios: ${error.message}`, "error", 7000);
+    if (error.code === "PGRST202") {
+      const [profilesResult, permissionsResult] = await Promise.all([
+        supabase.from("user_profiles").select("id, username, avatar_path").order("username"),
+        supabase.from("app_user_permissions")
+          .select("user_id, can_manage_schedules, full_page_access")
+      ]);
+      if (!profilesResult.error && !permissionsResult.error) {
+        const permissions = new Map((permissionsResult.data || []).map(item => [item.user_id, item]));
+        usuariosAdmin = (profilesResult.data || []).map(profile => ({
+          id: profile.id,
+          email: "",
+          lastSignInAt: null,
+          isAdmin: profile.id === currentUserId,
+          profile: { username: profile.username || "", avatar_path: profile.avatar_path || null },
+          permissions: permissions.get(profile.id) || {
+            can_manage_schedules: false,
+            full_page_access: true
+          }
+        }));
+        adminPermissionsRpcReady = false;
+        status.textContent = "Lista básica cargada. Aplica la migración privada para habilitar el guardado seguro de permisos.";
+        status.hidden = false;
+        renderUsuariosAdmin();
+        return;
+      }
+      const fallbackError = profilesResult.error || permissionsResult.error;
+      status.textContent = `No se pudieron cargar los usuarios: ${fallbackError.message}`;
+    } else {
+      status.textContent = `No se pudieron consultar los usuarios: ${error.message}`;
+    }
+    container.innerHTML = "";
+    status.hidden = false;
     return;
   }
-  usuariosAdmin = data?.users || [];
+  adminPermissionsRpcReady = true;
+  usuariosAdmin = (data || []).map(user => ({
+    id: user.user_id,
+    email: user.email || "",
+    createdAt: user.created_at,
+    lastSignInAt: user.last_sign_in_at,
+    isAdmin: ADMIN_EMAILS.includes((user.email || "").toLowerCase()),
+    profile: { username: user.username || "", avatar_path: user.avatar_path || null },
+    permissions: {
+      can_manage_schedules: Boolean(user.can_manage_schedules),
+      full_page_access: Boolean(user.full_page_access)
+    }
+  }));
   renderUsuariosAdmin();
+}
+
+function nombreUsuarioAsignable(userId) {
+  const user = usuariosAsignables.find(item => item.user_id === userId);
+  return user?.username || (userId ? `Usuario ${userId.slice(0, 8)}` : "Usuario");
+}
+
+async function cargarUsuariosAsignables() {
+  const select = $("#assignment-assignee");
+  const status = $("#assignment-status");
+  status.hidden = true;
+  asignacionesProtegidas = false;
+  let usesFallback = false;
+  let { data, error } = await supabase.rpc("list_checklist_assignees");
+  if (error) {
+    console.error("Error cargando usuarios para asignaturas:", error);
+    if (isAdmin && error.code === "PGRST202") {
+      const fallback = await supabase.from("user_profiles")
+        .select("id, username").order("username", { ascending: true });
+      if (!fallback.error) {
+        data = (fallback.data || []).map(profile => ({
+          user_id: profile.id,
+          username: profile.username
+        }));
+        usesFallback = true;
+        status.textContent = "Aplica la migración privada de Supabase antes de guardar asignaciones; hasta entonces el guardado está desactivado.";
+        status.hidden = false;
+        error = null;
+      } else {
+        error = fallback.error;
+      }
+    }
+  }
+  if (error) {
+    usuariosAsignables = [];
+    select.innerHTML = '<option value="">No se pudieron cargar los usuarios</option>';
+    status.textContent = error.code === "PGRST202"
+      ? "Falta aplicar la migración privada de Supabase para cargar los usuarios asignables."
+      : `No se pudieron cargar los usuarios: ${error.message}`;
+    status.hidden = false;
+    renderRegistrosOperativos("tarea_asignatura");
+    return;
+  }
+
+  asignacionesProtegidas = !usesFallback;
+  usuariosAsignables = data || [];
+  select.innerHTML = '<option value="">Selecciona una persona</option>' +
+    usuariosAsignables.map(user => {
+      const username = user.username?.trim() || `Usuario ${user.user_id.slice(0, 8)}`;
+      return `<option value="${escapeAttr(user.user_id)}">${escapeHtml(username)}</option>`;
+    }).join("");
+  renderRegistrosOperativos("tarea_asignatura");
 }
 
 function manejarCambioRealtime(payload) {
@@ -1849,7 +2463,7 @@ function manejarCambioRealtime(payload) {
   if (!row?.id) return;
   if (!row.tipo) {
     row.tipo = ["tarea", "equipo", "temporal", "comentario", "recurso", "chuleta", "meta", "reinicio",
-      "tarea_asignatura", "horario", "taquilla_especial", "limite_comision"]
+      "tarea_asignatura", "horario", "prioridades_ayuda", "taquilla_especial", "limite_comision", "taquilla_catalogo", "limite_agente"]
       .find(tipo => String(row.id).startsWith(`${tipo}_`));
   }
   if (!row.tipo) return;
@@ -1860,10 +2474,11 @@ function manejarCambioRealtime(payload) {
     temporal: temporalesLocal,
     comentario: comentariosLocal,
     recurso: recursosLocales,
+    limite_agente: limitesAgente,
     ...registrosOperativos
   };
   const store = stores[row.tipo];
-  const changed = eventType === "DELETE"
+  const changed = row.tipo === "taquilla_catalogo" ? true : eventType === "DELETE"
     ? Boolean(store && Object.prototype.hasOwnProperty.call(store, id))
     : !store || JSON.stringify(store[id]) !== JSON.stringify(row.datos);
 
@@ -1873,14 +2488,27 @@ function manejarCambioRealtime(payload) {
     if (row.tipo === "temporal") delete temporalesLocal[id];
     if (row.tipo === "comentario") delete comentariosLocal[id];
     if (row.tipo === "recurso") delete recursosLocales[id];
+    if (row.tipo === "limite_agente") delete limitesAgente[id];
     if (registrosOperativos[row.tipo]) delete registrosOperativos[row.tipo][id];
+    if (row.tipo === "taquilla_catalogo" && id === "catalogo") {
+      taquillaCatalogo = JSON.parse(JSON.stringify(CATALOGO_TAQUILLA_INICIAL));
+      taquillaCatalogoLoaded = false;
+    }
+    if (row.tipo === "chuleta" && document.activeElement !== $("#chuleta-text")) {
+      $("#chuleta-text").value = "";
+    }
   } else {
     if (row.tipo === "tarea") tareasLocales[id] = row.datos;
     if (row.tipo === "equipo") equipoLocal[id] = row.datos;
     if (row.tipo === "temporal") temporalesLocal[id] = row.datos;
     if (row.tipo === "comentario") comentariosLocal[id] = row.datos;
     if (row.tipo === "recurso") recursosLocales[id] = row.datos;
+    if (row.tipo === "limite_agente") limitesAgente[id] = row.datos;
     if (registrosOperativos[row.tipo]) registrosOperativos[row.tipo][id] = row.datos;
+    if (row.tipo === "taquilla_catalogo" && id === "catalogo") {
+      taquillaCatalogo = normalizarCatalogoTaquillas(row.datos);
+      taquillaCatalogoLoaded = true;
+    }
 
     if (row.tipo === "chuleta" && document.activeElement !== $("#chuleta-text")) {
       $("#chuleta-text").value = row.datos?.texto ?? "";
@@ -1914,6 +2542,15 @@ function manejarCambioRealtime(payload) {
   if (row.tipo === "comentario" && changed) renderComentarios();
   if (row.tipo === "recurso" && changed) renderRecursos();
   if (registrosOperativos[row.tipo] && changed) renderRegistrosOperativos(row.tipo);
+  if (row.tipo === "taquilla_catalogo" && changed) {
+    renderCatalogoTaquillas();
+    if (!document.activeElement?.closest("#taquilla-step-content")) renderTaquillaWizard();
+  }
+  if (row.tipo === "limite_agente" && changed
+      && id === claveAgenteLimite(taquillaWizard.agente)
+      && !document.activeElement?.closest("#agent-limits-editor")) {
+    renderTaquillaWizard();
+  }
   if (row.tipo === "tarea" || row.tipo === "reinicio") actualizarProgresoLocal();
 }
 
@@ -2053,6 +2690,38 @@ async function quitarMiembro(id) {
 /* =====================================================================
    🖼️ 5) TAREAS
    ===================================================================== */
+function renderPiramidePrioridades(ids = null) {
+  const container = $("#priority-pyramid");
+  if (!container) return;
+  const visibleIds = ids || Object.keys(tareasLocales)
+    .filter(id => filtroResponsable === "todos" || (tareasLocales[id].responsable || "").trim() === filtroResponsable);
+  const priorities = [
+    { id: "alta", label: "Alta", icon: "🔴" },
+    { id: "media", label: "Media", icon: "🟡" },
+    { id: "baja", label: "Baja", icon: "🟢" }
+  ];
+  const groups = { alta: [], media: [], baja: [] };
+  visibleIds.forEach(id => {
+    const task = tareasLocales[id];
+    if (!task) return;
+    const title = String(task.tarea || "").trim();
+    if (!title) return;
+    const priority = Object.prototype.hasOwnProperty.call(groups, task.prioridad) ? task.prioridad : "media";
+    groups[priority].push({ title, responsable: String(task.responsable || "").trim() });
+  });
+  container.innerHTML = priorities.map(priority => {
+    const tasks = groups[priority.id];
+    const items = tasks.map(task => `<li>${escapeHtml(task.title)}${task.responsable ? `<small>Responsable: ${escapeHtml(task.responsable)}</small>` : ""}</li>`).join("");
+    return `<section class="priority-pyramid-tier" data-priority="${priority.id}" aria-label="Prioridad ${priority.label}">
+      <header class="priority-pyramid-tier-header">
+        <h3>${priority.icon} ${priority.label}</h3>
+        <span class="priority-pyramid-count">${tasks.length} ${tasks.length === 1 ? "tarea" : "tareas"}</span>
+      </header>
+      ${items ? `<ul class="priority-pyramid-tasks">${items}</ul>` : `<p class="priority-pyramid-empty">Sin tareas de prioridad ${priority.label.toLowerCase()}.</p>`}
+    </section>`;
+  }).join("");
+}
+
 function renderTareas() {
   const ids = Object.keys(tareasLocales)
     .filter(id => filtroResponsable === "todos" || (tareasLocales[id].responsable || "").trim() === filtroResponsable)
@@ -2094,6 +2763,7 @@ function renderTareas() {
     tbody.appendChild(tr);
     enlazarFila(tr, id);
   });
+  renderPiramidePrioridades(ids);
   aplicarPermisosInterfaz();
 }
 
@@ -2136,9 +2806,9 @@ function enlazarFila(tr, id) {
     actualizarProgresoLocal();
   });
 
-  inpTarea.addEventListener("input",  () => persist("tarea", inpTarea.value));
-  selPrio.addEventListener("change",  () => persist("prioridad", selPrio.value, true));
-  inpResp.addEventListener("input",   () => persist("responsable", inpResp.value));
+  inpTarea.addEventListener("input",  () => { persist("tarea", inpTarea.value); renderPiramidePrioridades(); });
+  selPrio.addEventListener("change",  () => { persist("prioridad", selPrio.value, true); renderPiramidePrioridades(); });
+  inpResp.addEventListener("input",   () => { persist("responsable", inpResp.value); renderPiramidePrioridades(); });
   inpUbicacion.addEventListener("input", () => persist("ubicacion", inpUbicacion.value));
   inpFecha.addEventListener("change", () => persist("fecha", inpFecha.value, true));
   inpObs.addEventListener("input",    () => persist("observaciones", inpObs.value));
@@ -2395,19 +3065,415 @@ async function agregarRecurso() {
 let chuletaTimeout = null;
 function guardarChuleta() {
   clearTimeout(chuletaTimeout);
+  if (!puedeEditarTipo("chuleta")) return;
   chuletaTimeout = setTimeout(() => {
-    guardarEnDB("chuleta", "global", { texto: $("#chuleta-text").value });
+    guardarEnDB("chuleta", currentUserId, {
+      texto: $("#chuleta-text").value,
+      creadoPor: currentUserId
+    });
   }, 450);
 }
+
+function marcaTiempoAjuste(record) {
+  const timestamp = Number(record.actualizadoEn || record.creadoEn);
+  return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : 0;
+}
+
+function normalizarTextoBusqueda(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
+}
+
+function generarIdCortoTaquilla(dbId, excludingId) {
+  const compact = String(dbId).replace(/[^a-z0-9]/gi, "").toUpperCase();
+  const used = new Set(Object.entries(registrosOperativos.taquilla_especial)
+    .filter(([id]) => id !== excludingId)
+    .map(([id, record]) => String(record.idCorto || id.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase())));
+  let length = Math.min(8, compact.length);
+  let candidate = compact.slice(0, length);
+  while (used.has(candidate) && length < compact.length) {
+    length += 1;
+    candidate = compact.slice(0, length);
+  }
+  return candidate || compact.slice(-6) || String(Date.now()).slice(-6);
+}
+
+function filasDirectorioTaquillas() {
+  const nameFilter = normalizarTextoBusqueda($("#locker-filter-name").value.trim());
+  const agentFilter = normalizarTextoBusqueda($("#locker-filter-agent").value.trim());
+  return Object.entries(registrosOperativos.taquilla_especial)
+    .filter(([, record]) => {
+      const name = normalizarTextoBusqueda(record.titulo || record.nombre || "");
+      const agent = normalizarTextoBusqueda(record.agente || "");
+      return name.includes(nameFilter) && agent.includes(agentFilter);
+    })
+    .sort((a, b) => marcaTiempoAjuste(b[1]) - marcaTiempoAjuste(a[1]));
+}
+
+function renderDirectorioTaquillas() {
+  const body = $("#locker-table-body");
+  if (!body) return;
+  const rows = filasDirectorioTaquillas();
+  const shown = rows.slice(0, taquillaDirectoryLimit);
+  const canEdit = puedeEditarTipo("taquilla_especial");
+  body.innerHTML = shown.map(([id, record]) => {
+    const shortId = String(record.idCorto || id.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase() || "------");
+    const title = record.titulo || record.nombre || "Taquilla";
+    const currencies = Array.isArray(record.monedasActivas) ? record.monedasActivas.join(", ") : "";
+    const timestamp = marcaTiempoAjuste(record);
+    const lastAdjusted = timestamp ? new Date(timestamp).toLocaleString("es-VE") : "—";
+    const actions = canEdit ? `<div class="locker-directory-actions">
+      ${record.schemaVersion ? `<button type="button" data-locker-edit="${escapeAttr(id)}">Editar</button>` : ""}
+      <button class="remove" type="button" data-locker-delete="${escapeAttr(id)}">Eliminar</button>
+    </div>` : "";
+    return `<tr>
+      <td data-label="ID"><span class="locker-id-badge">#${escapeHtml(shortId)}</span></td>
+      <td data-label="Nombre"><span class="locker-name">${escapeHtml(title)}</span></td>
+      <td data-label="Agente">${record.agente ? `<span class="locker-agent-badge"><span aria-hidden="true">👤</span>${escapeHtml(record.agente)}</span>` : "—"}</td>
+      <td data-label="Monedas">${escapeHtml(currencies || "—")}</td>
+      <td data-label="Último ajuste">${escapeHtml(lastAdjusted)}</td>
+      <td data-label="Acciones">${actions}</td>
+    </tr>`;
+  }).join("");
+  $("#locker-directory-count").textContent = `${rows.length} ${rows.length === 1 ? "taquilla" : "taquillas"}`;
+  $("#locker-directory-empty").hidden = rows.length > 0;
+  $("#btn-load-more-lockers").hidden = shown.length >= rows.length || rows.length === 0;
+}
+
+function exportarDirectorioTaquillas() {
+  const rows = filasDirectorioTaquillas().map(([id, record]) => [
+    record.idCorto || id.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase(),
+    record.titulo || record.nombre || "Taquilla",
+    record.agente || "",
+    Array.isArray(record.monedasActivas) ? record.monedasActivas.join(", ") : "",
+    marcaTiempoAjuste(record) ? new Date(marcaTiempoAjuste(record)).toLocaleString("es-VE") : ""
+  ]);
+  const csvEscape = value => {
+    const text = String(value ?? "");
+    const safeText = /^[=+\-@]/.test(text.trimStart()) ? `'${text}` : text;
+    return `"${safeText.replace(/"/g, '""')}"`;
+  };
+  const csv = "\uFEFF" + [
+    ["ID", "Nombre", "Agente", "Monedas", "Último ajuste"],
+    ...rows
+  ].map(row => row.map(csvEscape).join(",")).join("\r\n");
+  const blobUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const download = document.createElement("a");
+  download.href = blobUrl;
+  download.download = `directorio-taquillas-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
+
+const DIAS_HORARIO = [
+  { id: "lunes", nombre: "Lunes" },
+  { id: "martes", nombre: "Martes" },
+  { id: "miercoles", nombre: "Miércoles" },
+  { id: "jueves", nombre: "Jueves" },
+  { id: "viernes", nombre: "Viernes" },
+  { id: "sabado", nombre: "Sábado" },
+  { id: "domingo", nombre: "Domingo" }
+];
+
+function renderScheduleGrid() {
+  $("#schedule-grid-body").innerHTML = DIAS_HORARIO.map(day => `<tr>
+    <th class="schedule-day" scope="row">${day.nombre}</th>
+    ${[1, 2].map(slot => `<td>
+      <label class="sr-only" for="schedule-${day.id}-${slot}-start">${day.nombre}, horario ${slot}, desde</label>
+      <input id="schedule-${day.id}-${slot}-start" type="time" data-schedule-day="${day.id}" data-schedule-slot="${slot}" data-schedule-time="inicio">
+    </td><td>
+      <label class="sr-only" for="schedule-${day.id}-${slot}-end">${day.nombre}, horario ${slot}, hasta</label>
+      <input id="schedule-${day.id}-${slot}-end" type="time" data-schedule-day="${day.id}" data-schedule-slot="${slot}" data-schedule-time="fin">
+    </td>`).join("")}
+  </tr>`).join("");
+}
+
+renderScheduleGrid();
 
 const operationalLists = {
   tarea_asignatura: "#assignment-list",
   horario: "#schedule-list",
-  taquilla_especial: "#locker-list",
   limite_comision: "#limit-list"
 };
 
+const NIVELES_PRIORIDAD_AYUDA_INICIALES = [
+  { id: "alta", nombre: "Alta" },
+  { id: "media", nombre: "Media" },
+  { id: "baja", nombre: "Baja" }
+];
+
+function normalizarPrioridadesAyuda(data) {
+  const niveles = Array.isArray(data?.niveles)
+    ? data.niveles.filter(level => level && typeof level.id === "string" && typeof level.nombre === "string" && level.nombre.trim())
+      .map(level => ({ id: level.id, nombre: level.nombre.trim() }))
+    : [];
+  const nivelesValidos = niveles.length ? niveles : NIVELES_PRIORIDAD_AYUDA_INICIALES.map(level => ({ ...level }));
+  const idsValidos = new Set(nivelesValidos.map(level => level.id));
+  const elementos = Array.isArray(data?.elementos)
+    ? data.elementos.filter(item => item && typeof item.id === "string" && typeof item.titulo === "string"
+        && item.titulo.trim() && idsValidos.has(item.nivelId))
+      .map(item => ({
+        id: item.id,
+        titulo: item.titulo.trim(),
+        detalles: typeof item.detalles === "string" ? item.detalles : "",
+        nivelId: item.nivelId
+      }))
+    : [];
+  return { niveles: nivelesValidos, elementos };
+}
+
+function obtenerPrioridadesAyuda() {
+  return normalizarPrioridadesAyuda(registrosOperativos.prioridades_ayuda.configuracion);
+}
+
+function clonarPrioridadesAyuda(data) {
+  return {
+    niveles: data.niveles.map(level => ({ ...level })),
+    elementos: data.elementos.map(item => ({ ...item }))
+  };
+}
+
+async function guardarPrioridadesAyuda(data) {
+  if (!puedeEditarTipo("prioridades_ayuda")) {
+    toast("Tu cuenta tiene acceso de solo lectura.", "warning");
+    return false;
+  }
+  const previous = registrosOperativos.prioridades_ayuda.configuracion;
+  const record = {
+    ...normalizarPrioridadesAyuda(data),
+    creadoPor: previous?.creadoPor || currentUserId,
+    actualizadoEn: Date.now()
+  };
+  registrosOperativos.prioridades_ayuda.configuracion = record;
+  renderPrioridadesAyuda();
+  if (await guardarEnDB("prioridades_ayuda", "configuracion", record)) {
+    toast("Prioridades de ayuda guardadas.", "success");
+    return true;
+  }
+  if (previous) registrosOperativos.prioridades_ayuda.configuracion = previous;
+  else delete registrosOperativos.prioridades_ayuda.configuracion;
+  renderPrioridadesAyuda();
+  return false;
+}
+
+function renderPrioridadesAyuda() {
+  const config = obtenerPrioridadesAyuda();
+  const canEdit = puedeEditarTipo("prioridades_ayuda");
+  const levelList = $("#help-priority-level-list");
+  const levelSelect = $("#help-priority-item-level");
+  levelList.innerHTML = config.niveles.map((level, index) => {
+    const levelId = escapeAttr(level.id);
+    const inUse = config.elementos.some(item => item.nivelId === level.id);
+    return `<article class="ops-card" data-help-level-id="${levelId}">
+      <div class="help-priority-level-editor">
+        <label class="sr-only" for="help-level-name-${levelId}">Nombre del nivel ${escapeHtml(level.nombre)}</label>
+        <input id="help-level-name-${levelId}" data-help-level-name value="${escapeAttr(level.nombre)}" maxlength="60" ${canEdit ? "" : "disabled"}>
+        <div class="ops-card-actions">
+          <button type="button" data-help-level-action="save" ${canEdit ? "" : "disabled"}>Guardar nombre</button>
+          <button type="button" data-help-level-action="up" aria-label="Subir nivel" ${!canEdit || index === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-help-level-action="down" aria-label="Bajar nivel" ${!canEdit || index === config.niveles.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" class="remove-operation" data-help-level-action="delete" ${!canEdit || config.niveles.length === 1 || inUse ? "disabled" : ""}>Eliminar</button>
+        </div>
+        ${inUse ? '<small>Reasigna sus elementos antes de eliminar este nivel.</small>' : ""}
+      </div>
+    </article>`;
+  }).join("");
+  const selectedLevelId = levelSelect.value;
+  levelSelect.innerHTML = config.niveles.map(level =>
+    `<option value="${escapeAttr(level.id)}">${escapeHtml(level.nombre)}</option>`
+  ).join("");
+  if (config.niveles.some(level => level.id === selectedLevelId)) levelSelect.value = selectedLevelId;
+  levelSelect.disabled = !canEdit;
+
+  const pyramid = $("#help-priority-pyramid");
+  pyramid.innerHTML = config.niveles.map((level, index) => {
+    const items = config.elementos.filter(item => item.nivelId === level.id);
+    const width = config.niveles.length === 1 ? 100 : Math.round(55 + (45 * index) / (config.niveles.length - 1));
+    const itemMarkup = items.map(item => `<details class="help-priority-item" data-help-item-id="${escapeAttr(item.id)}">
+      <summary class="help-priority-item-summary"><span>${escapeHtml(item.titulo)}</span></summary>
+      <div class="help-priority-item-editor">
+        <label class="sr-only" for="help-item-title-${escapeAttr(item.id)}">Necesidad de ayuda</label>
+        <input id="help-item-title-${escapeAttr(item.id)}" data-help-item-title value="${escapeAttr(item.titulo)}" maxlength="160" ${canEdit ? "" : "disabled"}>
+        <label class="sr-only" for="help-item-level-${escapeAttr(item.id)}">Nivel de prioridad</label>
+        <select id="help-item-level-${escapeAttr(item.id)}" data-help-item-level ${canEdit ? "" : "disabled"}>
+          ${config.niveles.map(option => `<option value="${escapeAttr(option.id)}" ${option.id === item.nivelId ? "selected" : ""}>${escapeHtml(option.nombre)}</option>`).join("")}
+        </select>
+        <label class="sr-only" for="help-item-details-${escapeAttr(item.id)}">Detalles</label>
+        <textarea id="help-item-details-${escapeAttr(item.id)}" data-help-item-details maxlength="1000" placeholder="Detalles (opcional)" ${canEdit ? "" : "disabled"}>${escapeHtml(item.detalles)}</textarea>
+        <div class="ops-card-actions">
+          <button type="button" data-help-item-action="save" ${canEdit ? "" : "disabled"}>Guardar cambios</button>
+          <button type="button" class="remove-operation" data-help-item-action="delete" ${canEdit ? "" : "disabled"}>Eliminar</button>
+        </div>
+      </div>
+    </details>`).join("");
+    return `<section class="help-priority-tier" style="--pyramid-width: ${width}%">
+      <header class="help-priority-tier-header">
+        <h4><span class="help-priority-dot" aria-hidden="true"></span>${escapeHtml(level.nombre)}</h4>
+        <span class="help-priority-count">${items.length} ${items.length === 1 ? "solicitud" : "solicitudes"}</span>
+      </header>
+      <div class="help-priority-tier-list">${itemMarkup || '<p class="priority-pyramid-empty">Sin solicitudes en este nivel.</p>'}</div>
+    </section>`;
+  }).join("");
+}
+
+function actualizarPermisosPrioridadesAyuda() {
+  const canEdit = puedeEditarTipo("prioridades_ayuda");
+  const config = obtenerPrioridadesAyuda();
+  const levelCards = [...$("#help-priority-level-list").querySelectorAll("[data-help-level-id]")];
+  levelCards.forEach((card, index) => {
+    card.querySelectorAll("input, button").forEach(element => {
+      const action = element.dataset.helpLevelAction;
+      const inUse = config.elementos.some(item => item.nivelId === card.dataset.helpLevelId);
+      element.disabled = !canEdit
+        || (action === "up" && index === 0)
+        || (action === "down" && index === levelCards.length - 1)
+        || (action === "delete" && (levelCards.length === 1 || inUse));
+    });
+  });
+  $("#help-priority-pyramid").querySelectorAll("input, textarea, select, button").forEach(element => {
+    element.disabled = !canEdit;
+  });
+}
+
+function crearIdPrioridadAyuda() {
+  return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function nombreNivelAyudaDisponible(config, nombre, excludeId = "") {
+  const normalizado = nombre.trim().toLocaleLowerCase();
+  return !config.niveles.some(level => level.id !== excludeId && level.nombre.toLocaleLowerCase() === normalizado);
+}
+
+async function agregarNivelPrioridadAyuda() {
+  const nombre = $("#help-priority-level-name").value.trim();
+  const config = obtenerPrioridadesAyuda();
+  if (!nombre) {
+    toast("Escribe el nombre del nivel.", "warning");
+    return;
+  }
+  if (!nombreNivelAyudaDisponible(config, nombre)) {
+    toast("Ya existe un nivel con ese nombre.", "warning");
+    return;
+  }
+  config.niveles.push({ id: crearIdPrioridadAyuda(), nombre });
+  if (await guardarPrioridadesAyuda(config)) $("#help-priority-level-name").value = "";
+}
+
+async function gestionarNivelPrioridadAyuda(event) {
+  const button = event.target.closest("[data-help-level-action]");
+  const card = button?.closest("[data-help-level-id]");
+  if (!button || !card) return;
+  const levelId = card.dataset.helpLevelId;
+  const config = clonarPrioridadesAyuda(obtenerPrioridadesAyuda());
+  const index = config.niveles.findIndex(level => level.id === levelId);
+  if (index < 0) return;
+
+  if (button.dataset.helpLevelAction === "save") {
+    const nombre = card.querySelector("[data-help-level-name]").value.trim();
+    if (!nombre) {
+      toast("El nombre del nivel no puede estar vacío.", "warning");
+      return;
+    }
+    if (!nombreNivelAyudaDisponible(config, nombre, levelId)) {
+      toast("Ya existe un nivel con ese nombre.", "warning");
+      return;
+    }
+    config.niveles[index].nombre = nombre;
+    await guardarPrioridadesAyuda(config);
+    return;
+  }
+  if (button.dataset.helpLevelAction === "up" || button.dataset.helpLevelAction === "down") {
+    const target = button.dataset.helpLevelAction === "up" ? index - 1 : index + 1;
+    if (target < 0 || target >= config.niveles.length) return;
+    [config.niveles[index], config.niveles[target]] = [config.niveles[target], config.niveles[index]];
+    await guardarPrioridadesAyuda(config);
+    return;
+  }
+  if (button.dataset.helpLevelAction === "delete") {
+    if (config.niveles.length === 1) {
+      toast("Debe quedar al menos un nivel de prioridad.", "warning");
+      return;
+    }
+    if (config.elementos.some(item => item.nivelId === levelId)) {
+      toast("Reasigna o elimina las solicitudes de este nivel antes de quitarlo.", "warning");
+      return;
+    }
+    if (!confirm("¿Eliminar este nivel de prioridad de ayuda?")) return;
+    config.niveles.splice(index, 1);
+    await guardarPrioridadesAyuda(config);
+  }
+}
+
+async function agregarElementoPrioridadAyuda() {
+  const titulo = $("#help-priority-item-title").value.trim();
+  const nivelId = $("#help-priority-item-level").value;
+  if (!titulo) {
+    toast("Describe la necesidad de ayuda.", "warning");
+    return;
+  }
+  const config = obtenerPrioridadesAyuda();
+  if (!config.niveles.some(level => level.id === nivelId)) {
+    toast("Selecciona un nivel de prioridad válido.", "warning");
+    return;
+  }
+  config.elementos.push({
+    id: crearIdPrioridadAyuda(),
+    titulo,
+    nivelId,
+    detalles: $("#help-priority-item-details").value.trim()
+  });
+  if (await guardarPrioridadesAyuda(config)) {
+    $("#help-priority-item-title").value = "";
+    $("#help-priority-item-details").value = "";
+  }
+}
+
+async function gestionarElementoPrioridadAyuda(event) {
+  const button = event.target.closest("[data-help-item-action]");
+  const card = button?.closest("[data-help-item-id]");
+  if (!button || !card) return;
+  const itemId = card.dataset.helpItemId;
+  const config = clonarPrioridadesAyuda(obtenerPrioridadesAyuda());
+  const index = config.elementos.findIndex(item => item.id === itemId);
+  if (index < 0) return;
+
+  if (button.dataset.helpItemAction === "save") {
+    const titulo = card.querySelector("[data-help-item-title]").value.trim();
+    const nivelId = card.querySelector("[data-help-item-level]").value;
+    if (!titulo) {
+      toast("Describe la necesidad de ayuda.", "warning");
+      return;
+    }
+    if (!config.niveles.some(level => level.id === nivelId)) {
+      toast("Selecciona un nivel de prioridad válido.", "warning");
+      return;
+    }
+    config.elementos[index] = {
+      ...config.elementos[index],
+      titulo,
+      nivelId,
+      detalles: card.querySelector("[data-help-item-details]").value.trim()
+    };
+    await guardarPrioridadesAyuda(config);
+    return;
+  }
+  if (button.dataset.helpItemAction === "delete") {
+    if (!confirm("¿Eliminar esta necesidad de ayuda?")) return;
+    config.elementos.splice(index, 1);
+    await guardarPrioridadesAyuda(config);
+  }
+}
+
 function renderRegistrosOperativos(tipo) {
+  if (tipo === "prioridades_ayuda") {
+    renderPrioridadesAyuda();
+    return;
+  }
+  if (tipo === "taquilla_especial") {
+    renderDirectorioTaquillas();
+    return;
+  }
   const container = $(operationalLists[tipo]);
   const entries = Object.entries(registrosOperativos[tipo] || {})
     .sort((a, b) => (b[1].creadoEn || 0) - (a[1].creadoEn || 0));
@@ -2423,13 +3489,28 @@ function renderRegistrosOperativos(tipo) {
     let lines = [];
     if (tipo === "tarea_asignatura") {
       title = `${record.asignatura || "Asignatura"}: ${record.tarea || "Tarea"}`;
-      lines = [record.fechaEntrega ? `Entrega: ${record.fechaEntrega}` : "", record.detalles || ""];
+      lines = [
+        record.asignadoA ? `Asignada a: ${nombreUsuarioAsignable(record.asignadoA)}` : "Sin destinatario",
+        record.creadoPor ? `Asignada por: ${nombreUsuarioAsignable(record.creadoPor)}` : "",
+        record.fechaEntrega ? `Entrega: ${record.fechaEntrega}` : "",
+        record.detalles || ""
+      ];
     } else if (tipo === "horario") {
       title = record.titulo || "Horario";
-      lines = [`${record.fecha || ""} · ${record.inicio || "--:--"}–${record.fin || "--:--"}`, record.detalles || ""];
-    } else if (tipo === "taquilla_especial") {
-      title = record.titulo || "Taquilla especial";
-      lines = [record.numero ? `Número / ubicación: ${record.numero}` : "", record.detalles || ""];
+      if (record.semana && typeof record.semana === "object" && !Array.isArray(record.semana)) {
+        lines = DIAS_HORARIO.map(day => {
+          const slots = Array.isArray(record.semana[day.id]) ? record.semana[day.id] : [];
+          const ranges = slots.map((slot, index) => {
+            if (!slot || typeof slot !== "object" || !slot.inicio || !slot.fin) return "";
+            const number = Number.isInteger(slot.numero) ? slot.numero : index + 1;
+            return `Horario ${number}: ${slot.inicio}–${slot.fin}`;
+          }).filter(Boolean);
+          return ranges.length ? `${day.nombre}: ${ranges.join(" · ")}` : "";
+        }).filter(Boolean);
+      } else {
+        lines = [`${record.fecha || ""} · ${record.inicio || "--:--"}–${record.fin || "--:--"}`];
+      }
+      lines.push(record.detalles || "");
     } else {
       title = record.titulo || "Límite o comisión";
       lines = [
@@ -2442,7 +3523,9 @@ function renderRegistrosOperativos(tipo) {
     const card = document.createElement("article");
     card.className = "ops-card";
     card.innerHTML = `<h4>${escapeHtml(title)}</h4>${lines.filter(Boolean).map(line => `<p>${escapeHtml(line)}</p>`).join("")}`;
-    if (puedeEditarTipo(tipo)) {
+    const canDelete = puedeEditarTipo(tipo)
+      && (tipo !== "tarea_asignatura" || isAdmin || record.creadoPor === currentUserId);
+    if (canDelete) {
       const actions = document.createElement("div");
       actions.className = "ops-card-actions";
       const removeButton = document.createElement("button");
@@ -2486,14 +3569,21 @@ async function agregarRegistroOperativo(tipo, datos) {
 async function agregarTareaAsignatura() {
   const asignatura = $("#assignment-subject").value.trim();
   const tarea = $("#assignment-title").value.trim();
+  const asignadoA = $("#assignment-assignee").value;
   if (!asignatura || !tarea) {
     toast("Completa la asignatura y la tarea.", "warning");
     return;
   }
+  if (!asignadoA) {
+    toast("Selecciona a la persona que recibirá la tarea.", "warning");
+    return;
+  }
   if (await agregarRegistroOperativo("tarea_asignatura", {
+    asignadoA,
     asignatura, tarea, fechaEntrega: $("#assignment-date").value,
     detalles: $("#assignment-details").value.trim()
   })) {
+    $("#assignment-assignee").value = "";
     $("#assignment-title").value = "";
     $("#assignment-date").value = "";
     $("#assignment-details").value = "";
@@ -2502,38 +3592,756 @@ async function agregarTareaAsignatura() {
 
 async function agregarHorario() {
   const titulo = $("#schedule-title").value.trim();
-  const fecha = $("#schedule-date").value;
-  const inicio = $("#schedule-start").value;
-  const fin = $("#schedule-end").value;
-  if (!titulo || !fecha || !inicio || !fin || fin <= inicio) {
-    toast("Completa el nombre, fecha y un intervalo válido para el horario.", "warning");
+  if (!titulo) {
+    toast("Escribe el nombre de la actividad o impresora.", "warning");
     return;
   }
+
+  const semana = {};
+  let totalHorarios = 0;
+  for (const day of DIAS_HORARIO) {
+    const slots = [1, 2].map(numero => ({
+      numero,
+      inicio: $(`[data-schedule-day="${day.id}"][data-schedule-slot="${numero}"][data-schedule-time="inicio"]`).value,
+      fin: $(`[data-schedule-day="${day.id}"][data-schedule-slot="${numero}"][data-schedule-time="fin"]`).value
+    }));
+    const configurados = slots.filter(slot => slot.inicio || slot.fin);
+    if (configurados.some(slot => !slot.inicio || !slot.fin || slot.fin <= slot.inicio)) {
+      toast(`Completa un intervalo válido para ${day.nombre}.`, "warning");
+      return;
+    }
+    if (configurados.length === 2
+        && configurados[0].inicio < configurados[1].fin
+        && configurados[1].inicio < configurados[0].fin) {
+      toast(`Los dos horarios de ${day.nombre} no pueden superponerse.`, "warning");
+      return;
+    }
+    semana[day.id] = configurados;
+    totalHorarios += configurados.length;
+  }
+  if (!totalHorarios) {
+    toast("Agrega al menos un horario en algún día de la semana.", "warning");
+    return;
+  }
+
   if (await agregarRegistroOperativo("horario", {
-    titulo, fecha, inicio, fin, detalles: $("#schedule-details").value.trim()
+    titulo, semana, detalles: $("#schedule-details").value.trim()
   })) {
     $("#schedule-title").value = "";
-    $("#schedule-date").value = "";
-    $("#schedule-start").value = "";
-    $("#schedule-end").value = "";
+    document.querySelectorAll("#schedule-grid-body input").forEach(input => { input.value = ""; });
     $("#schedule-details").value = "";
   }
 }
 
-async function agregarTaquillaEspecial() {
-  const titulo = $("#locker-title").value.trim();
-  if (!titulo) {
-    toast("Escribe una descripción para la taquilla.", "warning");
+function crearEstadoTaquilla() {
+  return {
+    schemaVersion: 2,
+    titulo: "",
+    agente: "",
+    entidad: "",
+    grupo: "",
+    region: "",
+    zona: "",
+    monedasActivas: [],
+    limitesGenerales: {},
+    juegos: {},
+    anulacion: { permitido: false, limiteDiario: "" }
+  };
+}
+
+function normalizarCatalogoTaquillas(data) {
+  const validCategories = ["tripes", "animalitos", "deportes"];
+  const juegos = Array.isArray(data?.juegos) ? data.juegos : [];
+  const savedGames = juegos.filter(game =>
+    game && typeof game.id === "string" && typeof game.nombre === "string"
+    && /^[a-z0-9][a-z0-9-]*$/.test(game.id)
+    && validCategories.includes(game.categoria)
+  ).map(game => {
+    const defaultGame = CATALOGO_TAQUILLA_INICIAL.juegos.find(candidate => candidate.id === game.id);
+    return {
+      id: game.id,
+      nombre: game.nombre.trim(),
+      categoria: game.categoria,
+      operador: OPERADORES_TAQUILLA.includes(game.operador) ? game.operador : defaultGame?.operador || OPERADORES_TAQUILLA[0],
+      activo: game.activo !== false
+    };
+  }).filter(game => game.nombre);
+  const savedById = new Map(savedGames.map(game => [game.id, game]));
+  const defaultGames = CATALOGO_TAQUILLA_INICIAL.juegos.map(game => savedById.get(game.id) || game);
+  const customGames = savedGames.filter(game => !CATALOGO_TAQUILLA_INICIAL.juegos.some(defaultGame => defaultGame.id === game.id));
+  return {
+    juegos: [...defaultGames, ...customGames]
+  };
+}
+
+function catalogoTaquillasActivo() {
+  const source = taquillaCatalogoLoaded ? taquillaCatalogo : CATALOGO_TAQUILLA_INICIAL;
+  return source.juegos.filter(game => game.activo);
+}
+
+function juegosConfigurables() {
+  return catalogoTaquillasActivo();
+}
+
+function obtenerConfiguracionJuego(juegoId) {
+  if (!taquillaWizard.juegos[juegoId]) {
+    const catalogGame = (taquillaCatalogoLoaded ? taquillaCatalogo.juegos : CATALOGO_TAQUILLA_INICIAL.juegos)
+      .find(game => game.id === juegoId);
+    taquillaWizard.juegos[juegoId] = {
+      habilitado: true,
+      operador: catalogGame?.operador || OPERADORES_TAQUILLA[0],
+      ventasPct: "",
+      comisionPorMoneda: {},
+      cupos: {}
+    };
+  }
+  return taquillaWizard.juegos[juegoId];
+}
+
+function normalizarLimitesPorMoneda(source) {
+  const limits = source && typeof source === "object" && !Array.isArray(source) ? source : {};
+  return Object.fromEntries(MONEDAS_TAQUILLA.map(currency => {
+    const rawLimit = limits[currency];
+    const limit = rawLimit && typeof rawLimit === "object" && !Array.isArray(rawLimit) ? rawLimit : {};
+    return [currency, {
+      ...limit,
+      minimaJugada: String(limit.minimaJugada ?? ""),
+      maximoTicket: String(limit.maximoTicket ?? ""),
+      ...(rawLimit !== null && rawLimit !== undefined && typeof rawLimit !== "object"
+        ? { porJugada: String(rawLimit) } : {})
+    }];
+  }));
+}
+
+function claveAgenteLimite(agentName) {
+  const normalizedName = normalizarTextoBusqueda(agentName).trim();
+  return normalizedName ? encodeURIComponent(normalizedName) : "";
+}
+
+function obtenerPerfilLimitesAgente(agentName) {
+  const id = claveAgenteLimite(agentName);
+  return id ? limitesAgente[id] || null : null;
+}
+
+function obtenerNumeroLimite(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  const number = Number(text);
+  return Number.isFinite(number) ? number : null;
+}
+
+function calcularLimitesEfectivos(ownLimits, agentLimits) {
+  const minimums = [ownLimits?.minimaJugada, agentLimits?.minimaJugada]
+    .map(obtenerNumeroLimite).filter(value => value !== null);
+  const maximums = [ownLimits?.maximoTicket, agentLimits?.maximoTicket]
+    .map(obtenerNumeroLimite).filter(value => value !== null);
+  return {
+    minimaJugada: minimums.length ? Math.max(...minimums) : null,
+    maximoTicket: maximums.length ? Math.min(...maximums) : null
+  };
+}
+
+function formatoLimite(value) {
+  if (value === null || value === undefined) return "Sin límite configurado";
+  return new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+}
+
+function normalizarEstadoTaquilla(record) {
+  const state = crearEstadoTaquilla();
+  if (!record || ![1, 2].includes(record.schemaVersion)) return state;
+  const currencies = Array.isArray(record.monedasActivas)
+    ? record.monedasActivas.filter(currency => MONEDAS_TAQUILLA.includes(currency))
+    : [];
+  const rawGames = record.juegos && typeof record.juegos === "object" && !Array.isArray(record.juegos)
+    ? record.juegos
+    : {};
+  const generalLimits = normalizarLimitesPorMoneda(record.limitesGenerales);
+  const games = Object.fromEntries(Object.entries(rawGames).map(([id, rawConfig]) => {
+    const config = rawConfig && typeof rawConfig === "object" && !Array.isArray(rawConfig) ? rawConfig : {};
+    const cups = config.cupos && typeof config.cupos === "object" ? config.cupos : {};
+    const limits = config.limites && typeof config.limites === "object" ? config.limites : {};
+    return [id, {
+      ...config,
+      habilitado: config.habilitado !== false,
+      operador: OPERADORES_TAQUILLA.includes(config.operador) ? config.operador : OPERADORES_TAQUILLA[0],
+      ventasPct: String(config.ventasPct ?? config.porcentajeVenta ?? ""),
+      comisionPorMoneda: config.comisionPorMoneda && typeof config.comisionPorMoneda === "object"
+        ? config.comisionPorMoneda : (config.comisiones && typeof config.comisiones === "object" ? config.comisiones : {}),
+      cupos: Object.fromEntries(MONEDAS_TAQUILLA.map(currency => [currency, {
+        triple: cups[currency]?.triple ?? "",
+        tripleZodiaco: cups[currency]?.tripleZodiaco ?? "",
+        terminal: cups[currency]?.terminal ?? "",
+        terminalZodiaco: cups[currency]?.terminalZodiaco ?? "",
+        animalNumero: cups[currency]?.animalNumero ?? "",
+        general: cups[currency]?.general ?? ""
+      }])),
+      limites: Object.fromEntries(MONEDAS_TAQUILLA.map(currency => {
+        const limit = limits[currency];
+        return [currency, { porJugada: limit && typeof limit === "object" ? limit.porJugada ?? "" : limit ?? "" }];
+      }))
+    }];
+  }));
+  return {
+    ...state,
+    ...record,
+    schemaVersion: 2,
+    titulo: String(record.titulo || ""),
+    agente: String(record.agente || ""),
+    entidad: String(record.entidad || ""),
+    grupo: String(record.grupo || ""),
+    region: String(record.region || ""),
+    zona: String(record.zona || ""),
+    monedasActivas: currencies,
+    limitesGenerales: generalLimits,
+    juegos: games,
+    anulacion: {
+      permitido: Boolean(record.anulacion?.permitido),
+      limiteDiario: String(record.anulacion?.limiteDiario ?? "")
+    }
+  };
+}
+
+function ponerValorAnidado(target, path, value) {
+  const keys = path.split(".");
+  let current = target;
+  keys.slice(0, -1).forEach(key => {
+    if (!current[key] || typeof current[key] !== "object") current[key] = {};
+    current = current[key];
+  });
+  current[keys[keys.length - 1]] = value;
+}
+
+function campoWizard(label, path, value, options = {}) {
+  const type = options.type || "text";
+  const name = options.name ? ` name="${escapeAttr(options.name)}"` : "";
+  const attributes = options.attributes || "";
+  return `<div class="wizard-field"><label for="${escapeAttr(path)}">${escapeHtml(label)}</label>
+    <input id="${escapeAttr(path)}"${name} type="${escapeAttr(type)}" data-wizard-field="${escapeAttr(path)}"
+      value="${escapeAttr(value ?? "")}"${attributes}></div>`;
+}
+
+function selectorWizard(label, path, value, options) {
+  return `<div class="wizard-field"><label for="${escapeAttr(path)}">${escapeHtml(label)}</label>
+    <select id="${escapeAttr(path)}" data-wizard-field="${escapeAttr(path)}">
+      ${options.map(option => `<option value="${escapeAttr(option)}"${value === option ? " selected" : ""}>${escapeHtml(option)}</option>`).join("")}
+    </select></div>`;
+}
+
+function etiquetaCategoriaTaquilla(category) {
+  return ({ tripes: "Tripes", animalitos: "Animalitos", deportes: "Deportes" })[category] || "Juego";
+}
+
+function renderJuegoComisiones(game) {
+  const config = obtenerConfiguracionJuego(game.id);
+  return `<article class="wizard-game-card">
+    <div class="wizard-card-heading"><h4>${escapeHtml(game.nombre)}</h4><small>${etiquetaCategoriaTaquilla(game.categoria)}</small></div>
+    <label class="wizard-switch"><input type="checkbox" data-wizard-field="juegos.${game.id}.habilitado"${config.habilitado ? " checked" : ""}> Habilitar</label>
+    <div data-game-fields="${escapeAttr(game.id)}"${config.habilitado ? "" : " hidden"}>
+      ${selectorWizard("Grupo / operador", `juegos.${game.id}.operador`, config.operador, OPERADORES_TAQUILLA)}
+      ${campoWizard("Ventas (%)", `juegos.${game.id}.ventasPct`, config.ventasPct, { type: "number", attributes: ' min="0" max="100" step="any"' })}
+    </div>
+  </article>`;
+}
+
+function renderJuegoCupos(game) {
+  const config = obtenerConfiguracionJuego(game.id);
+  const cupoFields = game.categoria === "tripes"
+    ? [
+        ["triple", "Cupo / Triple"],
+        ["tripleZodiaco", "Cupo / Trip. Zod."],
+        ["terminal", "Cupo / Terminal"],
+        ["terminalZodiaco", "Cupo / Term. Zod."],
+        ["general", "Cupo / General"]
+      ]
+    : [
+        ["animalNumero", "Cupo / Animal / Núm."],
+        ["general", "Cupo / General"]
+      ];
+  const currencies = MONEDAS_TAQUILLA.filter(currency => taquillaWizard.monedasActivas.includes(currency));
+  const currencyFields = currencies.map(currency => `<div class="wizard-currency-fields">
+      <h5>${currency}</h5>
+      <div class="wizard-fields">${cupoFields.map(([key, label]) =>
+        campoWizard(label, `juegos.${game.id}.cupos.${currency}.${key}`, config.cupos?.[currency]?.[key] ?? "", { type: "number", attributes: ' min="0" step="any"' })
+      ).join("")}</div>
+    </div>`).join("");
+  return `<article class="wizard-game-card">
+    <div class="wizard-card-heading"><h4>${escapeHtml(game.nombre)}</h4><small>${etiquetaCategoriaTaquilla(game.categoria)}</small></div>
+    ${currencyFields || '<p class="wizard-hint">Activa una moneda en el paso 1 para configurar cupos.</p>'}
+  </article>`;
+}
+
+function campoLimiteAgente(currency, field, label, value) {
+  const path = `${currency}.${field}`;
+  return `<div class="wizard-field">
+    <label for="agent-limit-${escapeAttr(path)}">${escapeHtml(label)}</label>
+    <input id="agent-limit-${escapeAttr(path)}" type="number" min="0" step="any"
+      data-agent-limit-field="${escapeAttr(path)}" value="${escapeAttr(value ?? "")}">
+  </div>`;
+}
+
+function renderEditorLimitesAgente(agentName, profile) {
+  const limits = normalizarLimitesPorMoneda(profile?.limites);
+  return `<details class="agent-limits-editor" id="agent-limits-editor">
+    <summary>Configurar límites superiores del agente: ${escapeHtml(agentName)}</summary>
+    <p>Estos valores se heredan en las taquillas del agente. En cada taquilla pueden establecerse límites más restrictivos.</p>
+    ${MONEDAS_TAQUILLA.map(currency => `<div class="agent-limits-currency">
+      <h5>${currency}</h5>
+      <div class="wizard-fields">
+        ${campoLimiteAgente(currency, "minimaJugada", "Mínima jugada del agente", limits[currency].minimaJugada)}
+        ${campoLimiteAgente(currency, "maximoTicket", "Máximo por ticket del agente", limits[currency].maximoTicket)}
+      </div>
+    </div>`).join("")}
+    <button class="btn btn-outline" type="button" data-save-agent-limits ${puedeEditarTipo("limite_agente") ? "" : "disabled"}>Guardar límites del agente</button>
+  </details>`;
+}
+
+function renderLimitesGenerales() {
+  const agentProfile = obtenerPerfilLimitesAgente(taquillaWizard.agente);
+  const agentLimits = normalizarLimitesPorMoneda(agentProfile?.limites);
+  const currencyNames = { USD: "USD", VES: "BS", COP: "COP", CLP: "CLP" };
+  const toggles = MONEDAS_TAQUILLA.map(currency => {
+    const active = taquillaWizard.monedasActivas.includes(currency);
+    return `<label class="currency-limit-toggle${active ? " active" : ""}">
+      <input type="checkbox" data-wizard-currency="${currency}"${active ? " checked" : ""}>
+      <span><strong>${currency} (${currencyNames[currency]})</strong><small>${active ? "Moneda activa" : "Moneda inactiva"}</small></span>
+    </label>`;
+  }).join("");
+  const cards = MONEDAS_TAQUILLA.filter(currency => taquillaWizard.monedasActivas.includes(currency))
+    .map(currency => {
+      const own = taquillaWizard.limitesGenerales?.[currency] || {};
+      const inherited = agentLimits[currency];
+      const hasOwnLimit = Boolean(String(own.minimaJugada ?? "").trim() || String(own.maximoTicket ?? "").trim());
+      return `<article class="currency-limit-card">
+        <header class="currency-limit-card-heading">
+          <div><strong>${currency}</strong> <small>(${currencyNames[currency]})</small></div>
+          <span class="currency-limit-badge${hasOwnLimit ? "" : " inherited"}">${hasOwnLimit ? "Configurado" : "Por defecto / Heredado"}</span>
+        </header>
+        <div class="currency-limit-fields">
+          <div class="currency-limit-field">
+            ${campoWizard("Mínima jugada", `limitesGenerales.${currency}.minimaJugada`, own.minimaJugada ?? "", { type: "number", attributes: ' min="0" step="any"' })}
+            <small class="currency-limit-source">Min. Agente: ${escapeHtml(formatoLimite(obtenerNumeroLimite(inherited.minimaJugada)))}</small>
+          </div>
+          <div class="currency-limit-field">
+            ${campoWizard("Máximo por Ticket", `limitesGenerales.${currency}.maximoTicket`, own.maximoTicket ?? "", { type: "number", attributes: ' min="0" step="any"' })}
+            <small class="currency-limit-source">Tope Agente: ${escapeHtml(formatoLimite(obtenerNumeroLimite(inherited.maximoTicket)))}</small>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  return `<section class="currency-limits">
+    <div class="currency-limits-heading">
+      <h4>⚙ Límites por Moneda</h4>
+      <p>Si se deja vacío un campo, se hereda el límite superior. El sistema aplicará siempre el límite más restrictivo de la cadena.</p>
+    </div>
+    <div class="currency-limit-toggles">${toggles}</div>
+    <div class="currency-limit-list">${cards || '<p class="wizard-hint">Activa una moneda para configurar sus límites.</p>'}</div>
+    ${isAdmin && taquillaWizard.agente.trim() ? renderEditorLimitesAgente(taquillaWizard.agente.trim(), agentProfile) : ""}
+  </section>`;
+}
+
+function renderJuegoDeportivo(game) {
+  const config = obtenerConfiguracionJuego(game.id);
+  const commissions = MONEDAS_TAQUILLA.filter(currency => taquillaWizard.monedasActivas.includes(currency))
+    .map(currency => campoWizard(`Comisión (%) · ${currency}`, `juegos.${game.id}.comisionPorMoneda.${currency}`, config.comisionPorMoneda?.[currency] ?? "", { type: "number", attributes: ' min="0" max="100" step="any"' }))
+    .join("");
+  return `<article class="wizard-game-card">
+    <div class="wizard-card-heading"><h4>${escapeHtml(game.nombre)}</h4><small>Deportes</small></div>
+    <label class="wizard-switch"><input type="checkbox" data-wizard-field="juegos.${game.id}.habilitado"${config.habilitado ? " checked" : ""}> Habilitar este deporte</label>
+    <div data-game-fields="${escapeAttr(game.id)}"${config.habilitado ? "" : " hidden"}>
+      ${selectorWizard("Grupo / operador", `juegos.${game.id}.operador`, config.operador, OPERADORES_TAQUILLA)}
+      ${commissions || '<p class="wizard-hint">Activa una moneda en el paso 1 para definir la comisión.</p>'}
+    </div>
+  </article>`;
+}
+
+function renderResumenTaquilla() {
+  const enabledGames = juegosConfigurables()
+    .filter(game => taquillaWizard.juegos[game.id]?.habilitado !== false)
+    .map(game => game.nombre);
+  const currencyText = taquillaWizard.monedasActivas.join(", ") || "Ninguna";
+  const agentLimits = normalizarLimitesPorMoneda(obtenerPerfilLimitesAgente(taquillaWizard.agente)?.limites);
+  const limitsText = taquillaWizard.monedasActivas.map(currency => {
+    const effective = calcularLimitesEfectivos(taquillaWizard.limitesGenerales?.[currency], agentLimits[currency]);
+    return `${currency}: mínima ${formatoLimite(effective.minimaJugada)}, máximo ${formatoLimite(effective.maximoTicket)}`;
+  }).join(" · ") || "Sin monedas activas";
+  return `<div class="wizard-summary">
+    <p><strong>Taquilla:</strong> ${escapeHtml(taquillaWizard.titulo || "Sin nombre")}</p>
+    <p><strong>Agente:</strong> ${escapeHtml(taquillaWizard.agente || "Sin asignar")}</p>
+    <p><strong>Entidad / grupo:</strong> ${escapeHtml([taquillaWizard.entidad, taquillaWizard.grupo].filter(Boolean).join(" / ") || "Sin especificar")}</p>
+    <p><strong>Región / zona:</strong> ${escapeHtml([taquillaWizard.region, taquillaWizard.zona].filter(Boolean).join(" / ") || "Sin especificar")}</p>
+    <p><strong>Monedas activas:</strong> ${escapeHtml(currencyText)}</p>
+    <p><strong>Juegos habilitados:</strong> ${escapeHtml(enabledGames.join(", ") || "Ninguno")}</p>
+    <p><strong>Límites efectivos por moneda:</strong> ${escapeHtml(limitsText)}</p>
+    <p><strong>Anulación de loterías:</strong> ${taquillaWizard.anulacion.permitido ? `Permitida · límite diario: ${escapeHtml(taquillaWizard.anulacion.limiteDiario || "Sin límite indicado")}` : "No permitida"}</p>
+    <p class="wizard-hint">Los valores de las monedas apagadas se conservan pausados y ocultos.</p>
+  </div>`;
+}
+
+function contenidoPasoTaquilla(step) {
+  const games = juegosConfigurables();
+  if (step === 0) {
+    return `<p class="wizard-hint">Define el acceso, la ubicación, el agente y las monedas que utilizará.</p>
+      <div class="wizard-fields">
+        ${campoWizard("Nombre de la taquilla", "titulo", taquillaWizard.titulo)}
+        <div class="wizard-field"><label for="taquilla-agente">Agente asignado</label>
+          <input id="taquilla-agente" type="text" list="lista-miembros" data-wizard-field="agente" value="${escapeAttr(taquillaWizard.agente)}" autocomplete="off"></div>
+        ${campoWizard("Entidad", "entidad", taquillaWizard.entidad)}
+        ${campoWizard("Grupo", "grupo", taquillaWizard.grupo)}
+        ${campoWizard("Región", "region", taquillaWizard.region)}
+        ${campoWizard("Zona", "zona", taquillaWizard.zona)}
+      </div>
+      <div class="wizard-field"><span class="wizard-field-title">Monedas activas</span>
+        <div class="wizard-currencies">${MONEDAS_TAQUILLA.map(currency => `<label class="wizard-currency-toggle">
+          <input type="checkbox" data-wizard-currency="${currency}"${taquillaWizard.monedasActivas.includes(currency) ? " checked" : ""}> ${currency}
+        </label>`).join("")}</div>
+      </div>`;
+  }
+  if (step === 1) {
+    const gamesForStep = games.filter(game => game.categoria !== "deportes");
+    return `<p class="wizard-hint">Elige los juegos, su operador y el porcentaje de venta.</p>
+      ${gamesForStep.length
+        ? `<div class="wizard-card-grid">${gamesForStep.map(renderJuegoComisiones).join("")}</div>`
+        : '<p class="wizard-hint">El administrador debe agregar juegos al catálogo.</p>'}`;
+  }
+
+  if (step === 2) {
+    return `<p class="wizard-hint">Configura los límites mínimos y máximos por moneda; se aplican a todos los juegos de la taquilla.</p>
+      ${renderLimitesGenerales()}
+      <article class="wizard-game-card">
+        <h4>Anulación de loterías</h4>
+        <label class="wizard-switch"><input type="checkbox" data-wizard-field="anulacion.permitido"${taquillaWizard.anulacion.permitido ? " checked" : ""}> Permitido (sí puede anular)</label>
+        <div id="taquilla-cancel-limit"${taquillaWizard.anulacion.permitido ? "" : " hidden"}>
+          ${campoWizard("Límite diario de anulaciones", "anulacion.limiteDiario", taquillaWizard.anulacion.limiteDiario, { type: "number", attributes: ' min="0" step="1"' })}
+        </div>
+      </article>
+    `;
+  }
+  if (step === 3) {
+    const gamesForStep = games.filter(game => game.categoria !== "deportes" && taquillaWizard.juegos[game.id]?.habilitado !== false);
+    return `<p class="wizard-hint">Configura los cupos por moneda con los campos que corresponden a cada juego.</p>
+      ${gamesForStep.length
+        ? `<div class="wizard-card-grid">${gamesForStep.map(renderJuegoCupos).join("")}</div>`
+        : '<p class="wizard-hint">Activa juegos en el paso Juegos y comisiones.</p>'}`;
+  }
+
+  const sports = games.filter(game => game.categoria === "deportes");
+  return `<p class="wizard-hint">Configura los deportes y sus comisiones por moneda.</p>
+      ${sports.length
+        ? `<div class="wizard-card-grid">${sports.map(renderJuegoDeportivo).join("")}</div>`
+        : '<p class="wizard-hint">El administrador puede agregar opciones deportivas al catálogo.</p>'}
+      <h4>Resumen</h4><div id="taquilla-summary">${renderResumenTaquilla()}</div>`;
+}
+
+function renderTaquillaWizard() {
+  const stepper = $("#taquilla-stepper");
+  if (!stepper) return;
+  stepper.innerHTML = PASOS_TAQUILLA.map((label, index) => `<li>
+    <button type="button" data-wizard-step="${index}" aria-current="${index === taquillaWizardStep ? "step" : "false"}" ${index > taquillaWizardStep ? "disabled" : ""}>
+      <span class="wizard-step-number">${index + 1}</span><span class="wizard-step-label">${escapeHtml(label)}</span>
+    </button>
+  </li>`).join("");
+  $("#taquilla-mobile-progress").innerHTML = `<p class="wizard-mobile-title">Paso ${taquillaWizardStep + 1} de 5: ${escapeHtml(PASOS_TAQUILLA[taquillaWizardStep])}</p>
+    <div class="wizard-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${taquillaWizardStep + 1}">
+      <span style="width:${((taquillaWizardStep + 1) / PASOS_TAQUILLA.length) * 100}%"></span>
+    </div>`;
+  $("#taquilla-step-content").innerHTML = contenidoPasoTaquilla(taquillaWizardStep);
+  $("#taquilla-prev").disabled = taquillaWizardStep === 0;
+  $("#taquilla-next").hidden = taquillaWizardStep === PASOS_TAQUILLA.length - 1;
+  $("#taquilla-save").hidden = taquillaWizardStep !== PASOS_TAQUILLA.length - 1;
+  $("#taquilla-save").textContent = taquillaEditingId ? "Guardar cambios" : "Guardar configuración";
+  $("#taquilla-cancel-edit").hidden = !taquillaEditingId;
+  aplicarPermisosInterfaz();
+}
+
+function validarPasoTaquilla(step) {
+  if (step === 0) {
+    if (!taquillaWizard.titulo.trim() || !taquillaWizard.agente.trim() || !taquillaWizard.entidad.trim()) {
+      toast("Completa el nombre, agente y entidad de la taquilla.", "warning");
+      return false;
+    }
+    if (!taquillaWizard.monedasActivas.length) {
+      toast("Activa al menos una moneda para continuar.", "warning");
+      return false;
+    }
+  }
+  if (step === 1 && !juegosConfigurables().some(game =>
+    game.categoria !== "deportes" && taquillaWizard.juegos[game.id]?.habilitado !== false
+  )) {
+    toast("Deja habilitado al menos un juego de Tripes o Animalitos.", "warning");
+    return false;
+  }
+  if (step === 1) {
+    const invalidGame = juegosConfigurables()
+      .filter(game => game.categoria !== "deportes" && taquillaWizard.juegos[game.id]?.habilitado !== false)
+      .some(game => {
+        const config = taquillaWizard.juegos[game.id] || {};
+        return !numeroOpcionalValido(config.ventasPct, 100);
+      });
+    if (invalidGame) {
+      toast("El porcentaje de venta debe ser un valor entre 0 y 100.", "warning");
+      return false;
+    }
+  }
+  if (step === 2) {
+    const agentLimits = normalizarLimitesPorMoneda(obtenerPerfilLimitesAgente(taquillaWizard.agente)?.limites);
+    const invalidLimit = taquillaWizard.monedasActivas.some(currency => {
+      const own = taquillaWizard.limitesGenerales?.[currency] || {};
+      const inherited = agentLimits[currency];
+      if (![own.minimaJugada, own.maximoTicket, inherited.minimaJugada, inherited.maximoTicket]
+        .every(value => numeroOpcionalValido(value))) return true;
+      const effective = calcularLimitesEfectivos(own, inherited);
+      return effective.minimaJugada !== null && effective.maximoTicket !== null
+        && effective.minimaJugada > effective.maximoTicket;
+    });
+    if (invalidLimit) {
+      toast("Los límites deben ser números no negativos y la mínima no puede superar el máximo efectivo.", "warning");
+      return false;
+    }
+  }
+  if (step === 2 && taquillaWizard.anulacion.permitido && !String(taquillaWizard.anulacion.limiteDiario).trim()) {
+    toast("Indica el límite diario de anulaciones o desactiva el permiso.", "warning");
+    return false;
+  }
+  if (step === 2 && taquillaWizard.anulacion.permitido
+      && !numeroOpcionalValido(taquillaWizard.anulacion.limiteDiario, Infinity, true)) {
+    toast("El límite diario debe ser un número entero no negativo.", "warning");
+    return false;
+  }
+  if (step === 3) {
+    const invalidCupo = juegosConfigurables()
+      .filter(game => game.categoria !== "deportes" && taquillaWizard.juegos[game.id]?.habilitado !== false)
+      .some(game => taquillaWizard.monedasActivas.some(currency => {
+        const cups = taquillaWizard.juegos[game.id]?.cupos?.[currency] || {};
+        return !["triple", "tripleZodiaco", "terminal", "terminalZodiaco", "animalNumero", "general"]
+          .every(field => numeroOpcionalValido(cups[field]));
+      }));
+    if (invalidCupo) {
+      toast("Los cupos deben ser números válidos no negativos.", "warning");
+      return false;
+    }
+  }
+  if (step === 4) {
+    const invalidCommission = juegosConfigurables()
+      .filter(game => game.categoria === "deportes" && taquillaWizard.juegos[game.id]?.habilitado !== false)
+      .some(game => taquillaWizard.monedasActivas.some(currency =>
+        !numeroOpcionalValido(taquillaWizard.juegos[game.id]?.comisionPorMoneda?.[currency], 100)
+      ));
+    if (invalidCommission) {
+      toast("Las comisiones deportivas deben ser porcentajes entre 0 y 100.", "warning");
+      return false;
+    }
+  }
+  return true;
+}
+
+function avanzarPasoTaquilla() {
+  if (!validarPasoTaquilla(taquillaWizardStep)) return;
+  taquillaWizardStep = Math.min(taquillaWizardStep + 1, PASOS_TAQUILLA.length - 1);
+  renderTaquillaWizard();
+}
+
+function retrocederPasoTaquilla() {
+  taquillaWizardStep = Math.max(taquillaWizardStep - 1, 0);
+  renderTaquillaWizard();
+}
+
+function numeroOpcionalValido(value, max = Infinity, integer = false) {
+  const text = String(value ?? "").trim();
+  if (!text) return true;
+  const number = Number(text);
+  return Number.isFinite(number) && number >= 0 && number <= max && (!integer || Number.isInteger(number));
+}
+
+async function persistirCatalogoTaquillas(nextCatalog) {
+  const previous = taquillaCatalogo;
+  const previousLoaded = taquillaCatalogoLoaded;
+  taquillaCatalogo = normalizarCatalogoTaquillas(nextCatalog);
+  taquillaCatalogoLoaded = true;
+  renderCatalogoTaquillas();
+  renderTaquillaWizard();
+  if (!await guardarEnDB("taquilla_catalogo", "catalogo", taquillaCatalogo)) {
+    taquillaCatalogo = previous;
+    taquillaCatalogoLoaded = previousLoaded;
+    renderCatalogoTaquillas();
+    renderTaquillaWizard();
+    return false;
+  }
+  toast("Catálogo de juegos actualizado.", "success");
+  return true;
+}
+
+function renderCatalogoTaquillas() {
+  const editor = $("#locker-catalog-editor");
+  const list = $("#catalog-game-list");
+  if (!editor || !list) return;
+  editor.hidden = !isAdmin;
+  const games = taquillaCatalogoLoaded ? taquillaCatalogo.juegos : CATALOGO_TAQUILLA_INICIAL.juegos;
+  list.innerHTML = games.length ? games.map(game => `<div class="catalog-item">
+    <span><input type="text" maxlength="80" aria-label="Nombre de ${escapeAttr(game.nombre)}" data-catalog-name="${escapeAttr(game.id)}" value="${escapeAttr(game.nombre)}">
+      <small>${etiquetaCategoriaTaquilla(game.categoria)}${game.activo ? "" : " · inactivo"}</small></span>
+    <button type="button" data-save-catalog-game="${escapeAttr(game.id)}">Guardar</button>
+    <button type="button" data-catalog-game="${escapeAttr(game.id)}" data-active="${String(game.activo)}">${game.activo ? "Desactivar" : "Activar"}</button>
+  </div>`).join("") : '<p class="wizard-hint">No hay juegos en el catálogo.</p>';
+  $("#catalog-game-name").disabled = !isAdmin || !puedeEditarTipo("taquilla_catalogo");
+  $("#catalog-game-category").disabled = !isAdmin || !puedeEditarTipo("taquilla_catalogo");
+  $("#btn-add-catalog-game").disabled = !isAdmin || !puedeEditarTipo("taquilla_catalogo");
+  list.querySelectorAll("[data-catalog-game]").forEach(button => {
+    button.disabled = !puedeEditarTipo("taquilla_catalogo");
+  });
+  list.querySelectorAll("[data-catalog-name], [data-save-catalog-game]").forEach(element => {
+    element.disabled = !puedeEditarTipo("taquilla_catalogo");
+  });
+}
+
+async function agregarJuegoAlCatalogo() {
+  const nombre = $("#catalog-game-name").value.trim();
+  const categoria = $("#catalog-game-category").value;
+  if (!nombre) {
+    toast("Escribe el nombre del juego.", "warning");
     return;
   }
-  if (await agregarRegistroOperativo("taquilla_especial", {
-    titulo, numero: $("#locker-number").value.trim(),
-    detalles: $("#locker-details").value.trim()
-  })) {
-    $("#locker-title").value = "";
-    $("#locker-number").value = "";
-    $("#locker-details").value = "";
+  const current = taquillaCatalogoLoaded ? taquillaCatalogo : CATALOGO_TAQUILLA_INICIAL;
+  if (current.juegos.some(game => game.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase())) {
+    toast("Ese juego ya existe en el catálogo.", "warning");
+    return;
   }
+  const id = `${nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "juego"}-${Date.now().toString(36)}`;
+  if (await persistirCatalogoTaquillas({ juegos: [...current.juegos, { id, nombre, categoria, activo: true }] })) {
+    $("#catalog-game-name").value = "";
+    $("#catalog-game-name").focus();
+  }
+}
+
+async function cambiarEstadoJuegoCatalogo(id) {
+  const current = taquillaCatalogoLoaded ? taquillaCatalogo : CATALOGO_TAQUILLA_INICIAL;
+  const juegos = current.juegos.map(game => game.id === id ? { ...game, activo: !game.activo } : game);
+  await persistirCatalogoTaquillas({ juegos });
+}
+
+async function renombrarJuegoCatalogo(id) {
+  const input = [...$("#catalog-game-list").querySelectorAll("[data-catalog-name]")]
+    .find(element => element.dataset.catalogName === id);
+  const nombre = input?.value.trim();
+  if (!nombre) {
+    toast("El nombre del juego no puede quedar vacío.", "warning");
+    return;
+  }
+  const current = taquillaCatalogoLoaded ? taquillaCatalogo : CATALOGO_TAQUILLA_INICIAL;
+  if (current.juegos.some(game => game.id !== id && game.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase())) {
+    toast("Ya existe otro juego con ese nombre.", "warning");
+    return;
+  }
+  const juegos = current.juegos.map(game => game.id === id ? { ...game, nombre } : game);
+  await persistirCatalogoTaquillas({ juegos });
+}
+
+async function guardarLimitesAgente() {
+  const agentName = String(taquillaWizard.agente || "").trim();
+  const id = claveAgenteLimite(agentName);
+  const editor = $("#agent-limits-editor");
+  if (!puedeEditarTipo("limite_agente")) {
+    toast("Solo el administrador puede configurar los límites del agente.", "warning");
+    return;
+  }
+  if (!agentName || !id || !editor) {
+    toast("Selecciona o escribe el agente antes de configurar sus límites.", "warning");
+    return;
+  }
+
+  const limits = {};
+  for (const currency of MONEDAS_TAQUILLA) {
+    const minimum = editor.querySelector(`[data-agent-limit-field="${currency}.minimaJugada"]`)?.value ?? "";
+    const maximum = editor.querySelector(`[data-agent-limit-field="${currency}.maximoTicket"]`)?.value ?? "";
+    if (!numeroOpcionalValido(minimum) || !numeroOpcionalValido(maximum)) {
+      toast(`Los límites de ${currency} deben ser números no negativos.`, "warning");
+      return;
+    }
+    if (obtenerNumeroLimite(minimum) !== null && obtenerNumeroLimite(maximum) !== null
+        && Number(minimum) > Number(maximum)) {
+      toast(`La mínima jugada de ${currency} no puede superar el máximo por ticket.`, "warning");
+      return;
+    }
+    limits[currency] = { minimaJugada: minimum.trim(), maximoTicket: maximum.trim() };
+  }
+
+  const previous = limitesAgente[id];
+  const record = {
+    agente: agentName,
+    limites: limits,
+    actualizadoEn: Date.now(),
+    actualizadoPor: currentUserId
+  };
+  limitesAgente[id] = record;
+  if (!await guardarEnDB("limite_agente", id, record)) {
+    if (previous) limitesAgente[id] = previous;
+    else delete limitesAgente[id];
+    return;
+  }
+  renderTaquillaWizard();
+  toast(`Límites de ${agentName} guardados.`, "success");
+}
+
+async function guardarConfiguracionTaquilla() {
+  for (let step = 0; step < PASOS_TAQUILLA.length; step += 1) {
+    if (!validarPasoTaquilla(step)) {
+      taquillaWizardStep = step;
+      renderTaquillaWizard();
+      return;
+    }
+  }
+  if (!puedeEditarTipo("taquilla_especial")) {
+    toast("Tu cuenta tiene acceso de solo lectura.", "warning");
+    return;
+  }
+  const id = taquillaEditingId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+  const previous = registrosOperativos.taquilla_especial[id];
+  const record = {
+    ...taquillaWizard,
+    schemaVersion: 2,
+    idCorto: previous?.idCorto || generarIdCortoTaquilla(id, id),
+    titulo: taquillaWizard.titulo.trim(),
+    agente: taquillaWizard.agente.trim(),
+    entidad: taquillaWizard.entidad.trim(),
+    grupo: taquillaWizard.grupo.trim(),
+    region: taquillaWizard.region.trim(),
+    zona: taquillaWizard.zona.trim(),
+    creadoEn: previous?.creadoEn || Date.now(),
+    creadoPor: previous?.creadoPor || currentUserId,
+    actualizadoEn: Date.now(),
+    actualizadoPor: currentUserId
+  };
+  registrosOperativos.taquilla_especial[id] = record;
+  renderRegistrosOperativos("taquilla_especial");
+  if (!await guardarEnDB("taquilla_especial", id, record)) {
+    if (previous) registrosOperativos.taquilla_especial[id] = previous;
+    else delete registrosOperativos.taquilla_especial[id];
+    renderRegistrosOperativos("taquilla_especial");
+    return;
+  }
+  toast(taquillaEditingId ? "Configuración actualizada." : "Configuración guardada.", "success");
+  taquillaEditingId = null;
+  taquillaWizard = crearEstadoTaquilla();
+  taquillaWizardStep = 0;
+  renderTaquillaWizard();
+}
+
+function editarConfiguracionTaquilla(id) {
+  if (!puedeEditarTipo("taquilla_especial")) {
+    toast("Tu cuenta tiene acceso de solo lectura.", "warning");
+    return;
+  }
+  taquillaWizard = normalizarEstadoTaquilla(registrosOperativos.taquilla_especial[id]);
+  taquillaWizardStep = 0;
+  taquillaEditingId = id;
+  renderTaquillaWizard();
+  $("#taquilla-step-content").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function cancelarEdicionTaquilla() {
+  taquillaEditingId = null;
+  taquillaWizard = crearEstadoTaquilla();
+  taquillaWizardStep = 0;
+  renderTaquillaWizard();
 }
 
 async function agregarLimiteComision() {
@@ -2736,8 +4544,8 @@ function renderUsuariosAdmin() {
       : "";
     card.innerHTML = `
       <div class="admin-user-header"><div class="admin-user-identity">${avatarUrl ? `<img class="admin-avatar" src="${escapeAttr(avatarUrl)}" alt="">` : ""}<h4>${escapeHtml(username)}</h4></div><span class="user-presence${online ? " online" : ""}">${online ? "En línea" : "Desconectado"}</span></div>
-      <small>${escapeHtml(user.email || "")}</small>
-      <small>Último acceso: ${user.lastSignInAt ? escapeHtml(formatFechaHora(user.lastSignInAt)) : "Sin registro"}</small>`;
+      ${user.email ? `<small>${escapeHtml(user.email)}</small>` : ""}
+      ${user.lastSignInAt ? `<small>Último acceso: ${escapeHtml(formatFechaHora(user.lastSignInAt))}</small>` : ""}`;
     if (user.isAdmin) {
       const adminLabel = document.createElement("strong");
       adminLabel.textContent = "Administrador";
@@ -2748,6 +4556,7 @@ function renderUsuariosAdmin() {
       const scheduleCheck = document.createElement("input");
       scheduleCheck.type = "checkbox";
       scheduleCheck.checked = Boolean(user.permissions?.can_manage_schedules);
+      scheduleCheck.disabled = !adminPermissionsRpcReady;
       scheduleCheck.dataset.permission = "schedules";
       scheduleLabel.append(scheduleCheck, document.createTextNode("Puede ajustar horarios"));
       const fullLabel = document.createElement("label");
@@ -2755,12 +4564,14 @@ function renderUsuariosAdmin() {
       const fullCheck = document.createElement("input");
       fullCheck.type = "checkbox";
       fullCheck.checked = Boolean(user.permissions?.full_page_access);
+      fullCheck.disabled = !adminPermissionsRpcReady;
       fullCheck.dataset.permission = "full";
       fullLabel.append(fullCheck, document.createTextNode("Puede editar toda la página"));
       const save = document.createElement("button");
       save.type = "button";
       save.className = "btn btn-primary";
       save.textContent = "Guardar permisos";
+      save.disabled = !adminPermissionsRpcReady;
       save.addEventListener("click", () => guardarPermisosUsuario(user.id, scheduleCheck.checked, fullCheck.checked));
       card.append(scheduleLabel, fullLabel, save);
     }
@@ -2769,13 +4580,16 @@ function renderUsuariosAdmin() {
 }
 
 async function guardarPermisosUsuario(userId, canManageSchedules, fullPageAccess) {
-  const { data, error } = await supabase.functions.invoke("admin-users", {
-    body: { action: "permissions", userId, canManageSchedules, fullPageAccess }
+  const { error } = await supabase.rpc("admin_update_user_permissions", {
+    p_target_user_id: userId,
+    p_can_manage_schedules: canManageSchedules,
+    p_full_page_access: fullPageAccess
   });
-  if (error || data?.error) {
-    const message = data?.error || error.message;
-    console.error("Error guardando permisos:", message);
-    toast(`No se pudieron guardar los permisos: ${message}`, "error", 6000);
+  if (error) {
+    console.error("Error guardando permisos:", error);
+    toast(error.code === "PGRST202"
+      ? "Falta aplicar la migración privada de Supabase para guardar permisos."
+      : `No se pudieron guardar los permisos: ${error.message}`, "error", 6000);
     return;
   }
   toast("Permisos actualizados.", "success");
@@ -2934,8 +4748,99 @@ $("#btn-add-assignment").addEventListener("click", agregarTareaAsignatura);
 $("#btn-share-assignments").addEventListener("click", compartirTareasAsignatura);
 $("#btn-add-bug").addEventListener("click", agregarReporteBug);
 $("#btn-add-schedule").addEventListener("click", agregarHorario);
-$("#btn-add-locker").addEventListener("click", agregarTaquillaEspecial);
+$("#taquilla-step-content").addEventListener("input", event => {
+  const field = event.target.closest("[data-wizard-field]");
+  if (!field) return;
+  const value = field.type === "checkbox" ? field.checked : field.value;
+  ponerValorAnidado(taquillaWizard, field.dataset.wizardField, value);
+  const summary = $("#taquilla-summary");
+  if (summary) summary.innerHTML = renderResumenTaquilla();
+  if (field.dataset.wizardField === "anulacion.permitido") {
+    $("#taquilla-cancel-limit").hidden = !field.checked;
+  }
+  if (field.type === "checkbox" && field.dataset.wizardField.endsWith(".habilitado")) {
+    const gameId = field.dataset.wizardField.split(".")[1];
+    document.querySelectorAll("[data-game-fields]").forEach(element => {
+      if (element.dataset.gameFields === gameId) element.hidden = !field.checked;
+    });
+  }
+});
+$("#taquilla-step-content").addEventListener("change", event => {
+  const field = event.target.closest("[data-wizard-field]");
+  if (field && field.tagName === "SELECT") {
+    ponerValorAnidado(taquillaWizard, field.dataset.wizardField, field.value);
+    const summary = $("#taquilla-summary");
+    if (summary) summary.innerHTML = renderResumenTaquilla();
+    return;
+  }
+  const currency = event.target.dataset.wizardCurrency;
+  if (!currency) return;
+  const active = new Set(taquillaWizard.monedasActivas);
+  if (event.target.checked) active.add(currency);
+  else active.delete(currency);
+  taquillaWizard.monedasActivas = MONEDAS_TAQUILLA.filter(code => active.has(code));
+  renderTaquillaWizard();
+});
+$("#taquilla-step-content").addEventListener("click", event => {
+  if (event.target.closest("[data-save-agent-limits]")) guardarLimitesAgente();
+});
+$("#taquilla-stepper").addEventListener("click", event => {
+  const button = event.target.closest("[data-wizard-step]");
+  if (!button) return;
+  const nextStep = Number(button.dataset.wizardStep);
+  if (nextStep < taquillaWizardStep) {
+    taquillaWizardStep = nextStep;
+    renderTaquillaWizard();
+  }
+});
+$("#taquilla-prev").addEventListener("click", retrocederPasoTaquilla);
+$("#taquilla-next").addEventListener("click", avanzarPasoTaquilla);
+$("#taquilla-save").addEventListener("click", guardarConfiguracionTaquilla);
+$("#taquilla-cancel-edit").addEventListener("click", cancelarEdicionTaquilla);
+$("#btn-add-catalog-game").addEventListener("click", agregarJuegoAlCatalogo);
+$("#catalog-game-name").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    agregarJuegoAlCatalogo();
+  }
+});
+$("#catalog-game-list").addEventListener("click", event => {
+  const button = event.target.closest("[data-catalog-game]");
+  if (button) cambiarEstadoJuegoCatalogo(button.dataset.catalogGame);
+  const saveButton = event.target.closest("[data-save-catalog-game]");
+  if (saveButton) renombrarJuegoCatalogo(saveButton.dataset.saveCatalogGame);
+});
+["#locker-filter-name", "#locker-filter-agent"].forEach(selector => {
+  $(selector).addEventListener("input", () => {
+    taquillaDirectoryLimit = TAQUILLA_DIRECTORY_PAGE_SIZE;
+    renderDirectorioTaquillas();
+  });
+});
+$("#btn-load-more-lockers").addEventListener("click", () => {
+  taquillaDirectoryLimit += TAQUILLA_DIRECTORY_PAGE_SIZE;
+  renderDirectorioTaquillas();
+});
+$("#btn-export-lockers").addEventListener("click", exportarDirectorioTaquillas);
+$("#locker-table-body").addEventListener("click", async event => {
+  const editButton = event.target.closest("[data-locker-edit]");
+  if (editButton) {
+    editarConfiguracionTaquilla(editButton.dataset.lockerEdit);
+    return;
+  }
+  const deleteButton = event.target.closest("[data-locker-delete]");
+  if (!deleteButton) return;
+  const id = deleteButton.dataset.lockerDelete;
+  if (!registrosOperativos.taquilla_especial[id] || !confirm("¿Eliminar esta taquilla del directorio?")) return;
+  if (!await borrarDeDB("taquilla_especial", id)) return;
+  delete registrosOperativos.taquilla_especial[id];
+  if (taquillaEditingId === id) cancelarEdicionTaquilla();
+  renderDirectorioTaquillas();
+});
 $("#btn-add-limit").addEventListener("click", agregarLimiteComision);
+$("#btn-add-help-priority-level").addEventListener("click", agregarNivelPrioridadAyuda);
+$("#help-priority-level-list").addEventListener("click", gestionarNivelPrioridadAyuda);
+$("#btn-add-help-priority-item").addEventListener("click", agregarElementoPrioridadAyuda);
+$("#help-priority-pyramid").addEventListener("click", gestionarElementoPrioridadAyuda);
 $("#btn-add-personal").addEventListener("click", agregarTareaPersonal);
 $("#btn-save-profile").addEventListener("click", guardarPerfil);
 $("#btn-refresh-users").addEventListener("click", cargarUsuariosAdmin);
@@ -2963,12 +4868,32 @@ $("#temp-texto").addEventListener("keydown", (e) => { if (e.key === "Enter") { e
 $("#temp-asignado").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarTemporal(); }});
 $("#btn-open-sidebar").addEventListener("click", openSidebar);
 $("#btn-close-sidebar").addEventListener("click", closeSidebar);
+$("#btn-sidebar-back").addEventListener("click", mostrarMenuSidebar);
+$("#assistant-toggle").addEventListener("click", () => cambiarEstadoAsistente($("#assistant-panel").hidden));
+$("#assistant-close").addEventListener("click", () => cambiarEstadoAsistente(false));
+$("#assistant-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = $("#assistant-input");
+  enviarConsultaAsistente(input.value);
+  input.value = "";
+  input.focus();
+});
+$("#assistant-suggestions").addEventListener("click", event => {
+  const button = event.target.closest("[data-assistant-query]");
+  if (button) enviarConsultaAsistente(button.dataset.assistantQuery);
+});
 sidebarOverlay.addEventListener("click", closeSidebar);
 document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
   button.addEventListener("click", () => cambiarPestanaSidebar(button.dataset.sidebarTab));
 });
+document.querySelector("[data-priority-pyramid-nav]").addEventListener("click", () => {
+  closeSidebar();
+  $("#priority-pyramid-title").scrollIntoView({ behavior: "smooth", block: "center" });
+});
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeSidebar();
+  if (event.key !== "Escape") return;
+  if (!$("#assistant-panel").hidden) cambiarEstadoAsistente(false);
+  else closeSidebar();
 });
 
 $("#team-list").addEventListener("click", (e) => {
@@ -2992,19 +4917,549 @@ function closeSidebar() {
   document.body.classList.remove("sidebar-open");
 }
 
+function mostrarMenuSidebar() {
+  sidebar.classList.remove("taquilla-wizard-open");
+  sidebar.classList.remove("taquilla-verification-open");
+  $("#sidebar-heading").textContent = "Menú de trabajo";
+  $("#sidebar-account").hidden = false;
+  $(".tool-nav").hidden = false;
+  $("#sidebar-content").hidden = true;
+  document.querySelectorAll("[data-sidebar-panel]").forEach(panel => { panel.hidden = true; });
+  document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
+    button.classList.remove("active");
+    button.setAttribute("aria-selected", "false");
+  });
+}
+
 function cambiarPestanaSidebar(tab) {
   if (tab === "admin" && !isAdmin) {
     toast("Solo el administrador puede ver esta sección.", "warning");
     return;
   }
+  const panel = [...document.querySelectorAll("[data-sidebar-panel]")]
+    .find(candidate => candidate.dataset.sidebarPanel === tab);
+  if (!panel) return;
+
   document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
     const active = button.dataset.sidebarTab === tab;
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", String(active));
   });
-  document.querySelectorAll("[data-sidebar-panel]").forEach(panel => {
-    panel.hidden = panel.dataset.sidebarPanel !== tab;
+  document.querySelectorAll("[data-sidebar-panel]").forEach(candidate => {
+    candidate.hidden = candidate !== panel;
   });
+  panel.hidden = false;
+  sidebar.classList.toggle("taquilla-wizard-open", tab === "lockers");
+  sidebar.classList.toggle("taquilla-verification-open", tab === "locker-verification");
+  if (tab === "lockers") {
+    renderTaquillaWizard();
+    renderCatalogoTaquillas();
+  }
+  $("#sidebar-heading").textContent = panel.querySelector("h3")?.textContent || "Menú de trabajo";
+  $("#sidebar-account").hidden = true;
+  $(".tool-nav").hidden = true;
+  $("#sidebar-content").hidden = false;
+  $("#btn-sidebar-back").focus();
+}
+
+function limpiarHistorialAsistente() {
+  const messages = $("#assistant-messages");
+  if (messages) messages.replaceChildren();
+  const panel = $("#assistant-panel");
+  const toggle = $("#assistant-toggle");
+  if (panel) panel.hidden = true;
+  if (toggle) toggle.setAttribute("aria-expanded", "false");
+}
+
+function cambiarEstadoAsistente(abierto) {
+  const panel = $("#assistant-panel");
+  const toggle = $("#assistant-toggle");
+  panel.hidden = !abierto;
+  toggle.setAttribute("aria-expanded", String(abierto));
+  if (abierto) {
+    if (!$("#assistant-messages").childElementCount) {
+      agregarMensajeAsistente("Hola. Puedo resumir y buscar los datos cargados que tu cuenta puede ver, o llevarte a una sección. No envío tus datos a servicios externos.");
+    }
+    $("#assistant-input").focus();
+  } else {
+    toggle.focus();
+  }
+}
+
+function agregarMensajeAsistente(texto, tipo = "assistant", action = null) {
+  const messages = $("#assistant-messages");
+  const message = document.createElement("div");
+  message.className = `assistant-message${tipo === "user" ? " user" : ""}`;
+  const paragraph = document.createElement("p");
+  paragraph.textContent = texto;
+  message.appendChild(paragraph);
+  if (action) {
+    const button = document.createElement("button");
+    button.className = "assistant-message-action";
+    button.type = "button";
+    button.textContent = action.label;
+    button.addEventListener("click", action.run);
+    message.appendChild(button);
+  }
+  messages.appendChild(message);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+const CAMPOS_PRIVADOS_ASISTENTE = new Set([
+  "id", "userid", "creadopor", "creadoen", "actualizadopor", "actualizadoen",
+  "createdby", "createdat", "updatedby", "updatedat", "email", "correo", "avatarpath",
+  "password", "contrasena", "clave", "token", "secret", "apikey", "hash", "salt", "schemaversion"
+]);
+const FRAGMENTOS_PRIVADOS_ASISTENTE = [
+  "password", "contrasena", "token", "secret", "apikey", "authorization", "credential", "correo", "email", "clave",
+  "hash", "salt", "privatekey", "accesstoken", "refreshtoken"
+];
+
+function describirDatosAsistente(value, label = "", depth = 0) {
+  if (value === null || value === undefined || depth > 8) return "";
+  if (Array.isArray(value)) {
+    return value.map(item => describirDatosAsistente(item, label, depth + 1)).filter(Boolean).join(" · ");
+  }
+  if (typeof value === "object") {
+    return Object.entries(value).filter(([key]) => {
+      const normalizedKey = normalizarTextoBusqueda(key).replace(/[^a-z0-9]/g, "");
+      return !CAMPOS_PRIVADOS_ASISTENTE.has(normalizedKey)
+        && !FRAGMENTOS_PRIVADOS_ASISTENTE.some(privateField => normalizedKey.includes(privateField));
+    }).map(([key, item]) => {
+      const readableKey = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ");
+      const text = describirDatosAsistente(item, readableKey, depth + 1);
+      return text ? `${readableKey}: ${text}` : "";
+    }).filter(Boolean).join(" · ");
+  }
+  const text = typeof value === "boolean" ? (value ? "Sí" : "No") : String(value).trim();
+  return text ? (label ? `${label}: ${text}` : text) : "";
+}
+
+function datosConsultablesAsistente() {
+  const items = [];
+  if (!currentUserId || assistantDataUserId !== currentUserId) return items;
+  const agregar = (categoria, titulo, detalle = "", extra = "", completada = false, numero = null) => {
+    const title = String(titulo || "").trim();
+    if (!title) return;
+    const description = String(detalle || "").trim();
+    items.push({
+      categoria,
+      titulo: title,
+      detalle: description,
+      numero,
+      textoBusqueda: normalizarTextoBusqueda(`${categoria} ${numero ? `tarea ${numero}` : ""} ${title} ${description} ${extra}`),
+      completada
+    });
+  };
+
+  const metadata = [
+    ["Título", $("#titulo").value],
+    ["Responsable", $("#responsable").value],
+    ["Fecha de creación", $("#fecha-creacion").value],
+    ["Fecha límite", $("#fecha-limite").value],
+    ["Categoría", $("#categoria").value],
+    ["Notas", $("#notas").value],
+    ["Revisado por", $("#revisado-por").value],
+    ["Firma", $("#firma").value],
+    ["Fecha de firma", $("#fecha-firma").value]
+  ].filter(([, value]) => String(value || "").trim());
+  if (metadata.length) agregar("pagina", "Información del checklist", metadata.map(([label, value]) => `${label}: ${value}`).join(" · "));
+
+  const taskNumbers = new Map(Object.keys(tareasLocales)
+    .filter(id => filtroResponsable === "todos"
+      || (tareasLocales[id]?.responsable || "").trim() === filtroResponsable)
+    .sort((a, b) => (tareasLocales[a]?.creadoEn || 0) - (tareasLocales[b]?.creadoEn || 0))
+    .map((id, index) => [id, index + 1]));
+  Object.entries(tareasLocales).forEach(([id, task]) => {
+    if (!task || typeof task !== "object") return;
+    const title = String(task.tarea || "").trim();
+    if (!title) return;
+    const priority = ({ alta: "Alta", media: "Media", baja: "Baja" })[task.prioridad] || "Media";
+    const status = task.completado || task.estado === "completado" ? "Completada" : (task.estado || "Pendiente");
+    const details = [
+      `Prioridad: ${priority}`,
+      `Estado: ${status}`,
+      task.responsable ? `Responsable: ${task.responsable}` : "",
+      task.ubicacion ? `Ubicación: ${task.ubicacion}` : "",
+      task.fecha ? `Fecha límite: ${task.fecha}` : "",
+      task.observaciones || ""
+    ].filter(Boolean).join(" · ");
+    agregar("tareas", title, details, `${task.responsable || ""} ${task.ubicacion || ""} ${task.observaciones || ""}`,
+      Boolean(task.completado || task.estado === "completado"), taskNumbers.get(id) || null);
+  });
+
+  const taskPriorityCounts = { alta: 0, media: 0, baja: 0 };
+  Object.values(tareasLocales).forEach(task => {
+    if (!String(task?.tarea || "").trim()) return;
+    const priority = Object.prototype.hasOwnProperty.call(taskPriorityCounts, task.prioridad) ? task.prioridad : "media";
+    taskPriorityCounts[priority] += 1;
+  });
+  Object.entries(taskPriorityCounts).forEach(([priority, count]) => {
+    const label = priority.charAt(0).toUpperCase() + priority.slice(1);
+    agregar("niveles_tareas", `Prioridad de tarea: ${label}`, `${count} tareas`, label);
+  });
+
+  Object.values(temporalesLocal).forEach(task => {
+    if (!task || typeof task !== "object") return;
+    agregar("temporales", task.texto, [
+      task.asignado ? `Asignada a: ${task.asignado}` : "",
+      task.horario ? `Horario: ${task.horario}` : "",
+      task.completado ? "Completada" : "Pendiente"
+    ].filter(Boolean).join(" · "), `${task.asignado || ""} ${task.horario || ""}`, Boolean(task.completado));
+  });
+
+  Object.values(comentariosLocal).forEach(comment => {
+    if (!comment || typeof comment !== "object") return;
+    agregar("comentarios", comment.autor || "Comentario", comment.texto, comment.autor || "");
+  });
+
+  Object.values(equipoLocal).forEach(member => {
+    if (!member || typeof member !== "object") return;
+    agregar("equipo", member.nombre, member.rol ? `Rol: ${member.rol}` : "", member.rol || "");
+  });
+
+  Object.values(registrosOperativos.tarea_asignatura).forEach(task => {
+    if (!task || typeof task !== "object") return;
+    agregar("asignaturas", `${task.asignatura || "Asignatura"}: ${task.tarea || "Tarea"}`, [
+      task.asignadoA ? `Asignada a: ${nombreUsuarioAsignable(task.asignadoA)}` : "",
+      task.fechaEntrega ? `Entrega: ${task.fechaEntrega}` : "",
+      task.detalles || ""
+    ].filter(Boolean).join(" · "), `${task.asignatura || ""} ${task.asignadoA ? nombreUsuarioAsignable(task.asignadoA) : ""}`);
+  });
+
+  Object.values(registrosOperativos.horario).forEach(record => {
+    const weeklySchedule = record.semana && typeof record.semana === "object" && !Array.isArray(record.semana)
+      ? DIAS_HORARIO.map(day => {
+          const slots = Array.isArray(record.semana[day.id]) ? record.semana[day.id] : [];
+          const ranges = slots.filter(slot => slot?.inicio && slot?.fin)
+            .map((slot, index) => {
+              const number = slot.numero || index + 1;
+              const person = number === 1 ? "Maria" : number === 2 ? "Jose" : "";
+              return `Horario ${number}${person ? ` (${person})` : ""}: ${slot.inicio}–${slot.fin}`;
+            });
+          return ranges.length ? `${day.nombre}: ${ranges.join(", ")}` : "";
+        }).filter(Boolean).join(" · ")
+      : [record.fecha, record.inicio && record.fin ? `${record.inicio}–${record.fin}` : ""].filter(Boolean).join(" · ");
+    agregar("horarios", record.titulo || "Horario", [weeklySchedule, record.detalles || ""].filter(Boolean).join(" · "), record.titulo || "");
+  });
+
+  Object.values(registrosOperativos.taquilla_especial).forEach(locker => {
+    if (!locker || typeof locker !== "object") return;
+    const currencies = Array.isArray(locker.monedasActivas) ? locker.monedasActivas : [];
+    agregar("taquillas", locker.titulo || locker.nombre || "Taquilla", [
+      locker.agente ? `Agente: ${locker.agente}` : "",
+      currencies.length ? `Monedas activas: ${currencies.join(", ")}` : "",
+      describirDatosAsistente(locker)
+    ].filter(Boolean).join(" · "), describirDatosAsistente(locker));
+  });
+
+  Object.values(registrosOperativos.limite_comision).forEach(record => {
+    if (!record || typeof record !== "object") return;
+    agregar("limites", record.titulo || "Límite o comisión", describirDatosAsistente(record));
+  });
+
+  Object.values(reportesBug).forEach(report => {
+    if (!report || typeof report !== "object") return;
+    agregar("bugs", report.title || "Reporte de bug", [
+      report.status ? `Estado: ${String(report.status).replace(/_/g, " ")}` : "",
+      report.description || ""
+    ].filter(Boolean).join(" · "), report.description || "", report.status === "resuelto");
+  });
+
+  Object.values(tareasPersonales).forEach(task => {
+    if (!task || typeof task !== "object") return;
+    agregar("personales", task.title, [
+      task.completed ? "Completada" : "Pendiente",
+      task.due_date ? `Fecha límite: ${task.due_date}` : "",
+      task.details || ""
+    ].filter(Boolean).join(" · "), task.details || "", Boolean(task.completed));
+  });
+
+  Object.values(recursosLocales).forEach(resource => {
+    if (!resource || typeof resource !== "object") return;
+    agregar("recursos", resource.titulo, resource.url, resource.url || "");
+  });
+
+  const helpPriorities = obtenerPrioridadesAyuda();
+  helpPriorities.niveles.forEach(level => {
+    const count = helpPriorities.elementos.filter(item => item.nivelId === level.id).length;
+    agregar("niveles_ayuda", `Nivel de ayuda: ${level.nombre}`, `${count} solicitudes`, level.nombre);
+  });
+  helpPriorities.elementos.forEach(item => {
+    const level = helpPriorities.niveles.find(candidate => candidate.id === item.nivelId);
+    agregar("solicitudes_ayuda", item.titulo, [
+      level ? `Prioridad: ${level.nombre}` : "",
+      item.detalles
+    ].filter(Boolean).join(" · "), `${level?.nombre || ""} ${item.detalles || ""}`);
+  });
+
+  Object.values(limitesAgente).forEach(record => {
+    if (!isAdmin || !record || typeof record !== "object") return;
+    agregar("limites", `Límites del agente ${record.agente || ""}`, describirDatosAsistente(record), record.agente || "");
+  });
+
+  (taquillaCatalogo.juegos || []).forEach(game => {
+    if (!game || (!game.activo && !isAdmin)) return;
+    agregar("taquillas", `Juego: ${game.nombre}`, describirDatosAsistente(game), `${game.categoria || ""} ${game.operador || ""}`);
+  });
+
+  if (currentUserId) {
+    const personalNotes = $("#chuleta-text").value.trim();
+    if (personalNotes) agregar("chuleta", "Chuleta personal", personalNotes);
+  }
+
+  if (currentProfile.username) {
+    agregar("perfil", "Mi perfil", `Nombre de usuario: ${currentProfile.username}`, currentProfile.username);
+  }
+
+  if (isAdmin) {
+    Object.values(usuariosAdmin).forEach(user => {
+      if (!user || typeof user !== "object") return;
+      const username = user.profile?.username || "Usuario";
+      agregar("usuarios", username, [
+        user.isAdmin ? "Administrador" : "Usuario",
+        user.permissions?.full_page_access ? "Puede editar el checklist" : "Solo lectura",
+        user.permissions?.can_manage_schedules ? "Puede editar horarios" : ""
+      ].filter(Boolean).join(" · "), username);
+    });
+  }
+
+  return items;
+}
+
+function categoriaConsultaAsistente(query) {
+  if ((query.includes("nivel") && query.includes("prioridad") && !query.includes("ayuda"))
+      || query.includes("prioridades de tareas")) return "niveles_tareas";
+  if (query.includes("nivel") && query.includes("ayuda")) return "niveles_ayuda";
+  if ((query.includes("solicitud") && query.includes("ayuda"))
+      || (query.includes("necesidad") && query.includes("ayuda"))) return "solicitudes_ayuda";
+  if (query.includes("prioridad") && query.includes("ayuda")) return "niveles_ayuda";
+  if (query.includes("chuleta") || query.includes("nota personal") || query.includes("mis notas")) return "chuleta";
+  if (query.includes("perfil")) return "perfil";
+  if (isAdmin && query.includes("usuario")) return "usuarios";
+  if (query.includes("datos del checklist") || query.includes("informacion del checklist")) return "pagina";
+  if (query.includes("tarea personal") || query.includes("tareas personales")) return "personales";
+  if (query.includes("asignatura") || query.includes("asignacion")) return "asignaturas";
+  if (query.includes("horario") || query.includes("turno")) return "horarios";
+  if (query.includes("taquilla")) return "taquillas";
+  if (query.includes("limite") || query.includes("comision")) return "limites";
+  if (query.includes("bug") || query.includes("reporte") || query.includes("error")) return "bugs";
+  if (query.includes("recurso") || query.includes("descarga") || query.includes("manual")) return "recursos";
+  if (query.includes("temporal")) return "temporales";
+  if (query.includes("comentario")) return "comentarios";
+  if (query.includes("equipo") || query.includes("miembro")) return "equipo";
+  if (query.includes("ayuda") && !query.includes("tarea")) return "niveles_ayuda";
+  if (query.includes("nota") || query.includes("firma") || query.includes("fecha de creacion")
+      || query.includes("responsable del checklist")) return "pagina";
+  if (query.includes("tarea") || query.includes("pendiente") || query.includes("prioridad") || query.includes("checklist")) return "tareas";
+  return "";
+}
+
+function destinoAsistente(query) {
+  if (query.includes("usuario") && query.includes("permiso")) {
+    return { tab: "admin", label: "Usuarios y permisos", restringido: !isAdmin };
+  }
+  if (query.includes("tarea personal") || query.includes("tareas personales")) return { tab: "personal", label: "Tareas personales" };
+  if (query.includes("asignatura") || query.includes("asignacion")) return { tab: "assignments", label: "Tareas de asignatura" };
+  if (query.includes("taquilla")) return { tab: "lockers", label: "Taquillas especiales" };
+  if (query.includes("horario") || query.includes("turno")) return { tab: "schedules", label: "Horarios" };
+  if (query.includes("limite") || query.includes("comision")) return { tab: "limits", label: "Límites y comisiones" };
+  if (query.includes("bug") || query.includes("reporte") || query.includes("error")) return { tab: "bugs", label: "Reportes de bugs" };
+  if (query.includes("recurso") || query.includes("descarga") || query.includes("manual")) return { tab: "downloads", label: "Recursos de descarga" };
+  if (query.includes("chuleta")) return { tab: "cheatsheet", label: "Chuleta personal" };
+  if (query.includes("filtro")) return { tab: "filters", label: "Filtros" };
+  if (query.includes("perfil") || query.includes("mi cuenta")) return { tab: "profile", label: "Mi perfil" };
+  if (query.includes("prioridad") && query.includes("ayuda")) return { tab: "help-priorities", label: "Prioridades de ayuda" };
+  if (query.includes("prioridad") || query.includes("piramide")) return { selector: "#priority-pyramid", label: "Pirámide de prioridades" };
+  if (query.includes("temporal")) return { selector: ".temporal-section", label: "Tareas temporales" };
+  if (query.includes("comentario")) return { selector: ".comments-section", label: "Comentarios" };
+  if (query.includes("equipo") || query.includes("miembro")) return { selector: ".team-section", label: "Equipo" };
+  if (query.includes("progreso")) return { selector: ".progress-bar-wrapper", label: "Progreso del checklist" };
+  if (query.includes("checklist") || query.includes("tarea")) return { selector: "#tabla-checklist", label: "Lista de tareas" };
+  return null;
+}
+
+function navegarDesdeAsistente(destination) {
+  if (!destination || destination.restringido) return;
+  cambiarEstadoAsistente(false);
+  if (destination.tab) {
+    openSidebar();
+    cambiarPestanaSidebar(destination.tab);
+    return;
+  }
+  closeSidebar();
+  document.querySelector(destination.selector)?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function destinoCategoriaAsistente(categoria) {
+  const destinos = {
+    niveles_tareas: { selector: "#priority-pyramid", label: "Abrir prioridades de tareas" },
+    niveles_ayuda: { tab: "help-priorities", label: "Abrir niveles de ayuda" },
+    solicitudes_ayuda: { tab: "help-priorities", label: "Abrir solicitudes de ayuda" },
+    personales: { tab: "personal", label: "Abrir tareas personales" },
+    asignaturas: { tab: "assignments", label: "Abrir tareas de asignatura" },
+    horarios: { tab: "schedules", label: "Abrir horarios" },
+    taquillas: { tab: "lockers", label: "Abrir taquillas especiales" },
+    limites: { tab: "limits", label: "Abrir límites y comisiones" },
+    bugs: { tab: "bugs", label: "Abrir reportes de bugs" },
+    recursos: { tab: "downloads", label: "Abrir recursos de descarga" },
+    chuleta: { tab: "cheatsheet", label: "Abrir chuleta personal" },
+    perfil: { tab: "profile", label: "Abrir perfil" },
+    usuarios: { tab: "admin", label: "Abrir usuarios y permisos" },
+    pagina: { selector: "#titulo", label: "Abrir información del checklist" },
+    tareas: { selector: "#tabla-checklist", label: "Abrir lista de tareas" },
+    temporales: { selector: ".temporal-section", label: "Abrir tareas temporales" },
+    comentarios: { selector: ".comments-section", label: "Abrir comentarios" },
+    equipo: { selector: ".team-section", label: "Abrir equipo" }
+  };
+  return destinos[categoria] || null;
+}
+
+function resumenDatosAsistente(items) {
+  if (!items.length) {
+    return { texto: "Todavía no hay datos cargados para consultar. Verifica que la página esté conectada y vuelve a intentarlo." };
+  }
+  const labels = {
+    tareas: "tareas", temporales: "tareas temporales", comentarios: "comentarios", equipo: "miembros del equipo",
+    asignaturas: "tareas de asignatura", horarios: "horarios", taquillas: "datos de taquillas y juegos",
+    limites: "límites y comisiones", bugs: "reportes", personales: "tareas personales tuyas",
+    recursos: "recursos", niveles_tareas: "niveles de prioridad de tareas", solicitudes_ayuda: "solicitudes de ayuda",
+    niveles_ayuda: "niveles de prioridad de ayuda",
+    pagina: "datos generales del checklist",
+    chuleta: "notas de tu chuleta personal", perfil: "tu perfil", usuarios: "usuarios y permisos"
+  };
+  const counts = items.reduce((result, item) => {
+    result[item.categoria] = (result[item.categoria] || 0) + 1;
+    return result;
+  }, {});
+  const summary = Object.entries(counts).map(([category, count]) =>
+    `${labels[category] || category}: ${count}`
+  );
+  return {
+    texto: `Puedo consultar ${items.length} elementos cargados que tu cuenta puede ver:\n${summary.join("\n")}\nPregunta por una categoría o por un nombre para ver sus detalles.`
+  };
+}
+
+function detalleAsistenteParaRespuesta(item, terms) {
+  const parts = String(item.detalle || "").split(" · ").filter(Boolean);
+  if (item.detalle.length <= 700) return item.detalle;
+  const relevantParts = parts.filter(part => {
+    const normalizedPart = normalizarTextoBusqueda(part);
+    return terms.some(term => normalizedPart.includes(term));
+  });
+  const selectedParts = relevantParts.length ? relevantParts : parts.slice(0, 5);
+  const selected = selectedParts.join(" · ");
+  return selected.length > 700 ? `${selected.slice(0, 697)}…` : selected;
+}
+
+function buscarDatosAsistente(query) {
+  if (!currentUserId) {
+    return { texto: "Inicia sesión para que pueda consultar los datos disponibles para tu cuenta." };
+  }
+  if (assistantDataUserId !== currentUserId) {
+    return { texto: "Estoy cargando los datos de tu cuenta. Inténtalo de nuevo en un momento." };
+  }
+  const normalized = normalizarTextoBusqueda(query);
+  const category = categoriaConsultaAsistente(normalized);
+  let candidates = datosConsultablesAsistente();
+  if (category) candidates = candidates.filter(item => item.categoria === category);
+  const taskNumberMatch = category === "tareas"
+    ? normalized.match(/\btareas?\s+(?:(?:numero|nro)\.?\s*|#\s*)?(\d+)\b/)
+    : null;
+  if (taskNumberMatch) {
+    const requestedNumber = Number(taskNumberMatch[1]);
+    candidates = candidates.filter(item => item.numero === requestedNumber);
+  }
+  if (/\bpendiente(s)?\b/.test(normalized)) candidates = candidates.filter(item => !item.completada);
+  if (/\bcompletad[oa]s?\b/.test(normalized)) candidates = candidates.filter(item => item.completada);
+
+  const ignoredWords = new Set([
+    "que", "cual", "cuales", "cuando", "como", "donde", "quien", "quienes", "es", "son", "el", "la", "los", "las",
+    "un", "una", "unos", "unas", "de", "del", "al", "en", "por", "para", "con", "sobre", "mi", "mis", "me", "te",
+    "puedes", "puedo", "dime", "muestra", "mostrar", "ver", "busca", "buscar", "consulta", "consultar", "hay", "tengo",
+    "tiene", "tienen", "esta", "estan", "estoy", "necesito", "quiero", "dato", "datos", "informacion", "info", "saber",
+    "cuanto", "cuanta", "cuantos", "cuantas", "todos", "todas", "toda", "todo",
+    "tarea", "tareas", "pendiente", "pendientes", "horario", "horarios", "turno", "turnos", "taquilla", "taquillas",
+    "asignatura", "asignaturas", "asignacion", "asignaciones", "limite", "limites", "comision", "comisiones",
+    "bug", "bugs", "reporte", "reportes", "error", "errores", "recurso", "recursos", "descarga", "descargas",
+    "personal", "personales", "temporal", "temporales", "comentario", "comentarios", "prioridad", "prioridades",
+    "equipo", "miembro", "miembros", "checklist", "especial", "especiales", "manual", "favor", "porfavor",
+    "data", "pagina", "aplicacion", "resumen", "disponible", "disponibles", "dame", "total", "cantidad",
+    "ayuda", "solicitud", "solicitudes", "necesidad", "necesidades", "nivel", "niveles", "chuleta", "perfil", "usuario", "usuarios",
+    "general", "nota", "notas", "firma", "informacion", "datos", "llama", "llaman", "llamado", "llamada"
+  ]);
+  const searchableQuery = normalized
+    .replace(/\b(?:maxim[oa]s?\s+prioridad(?:es)?|prioridad(?:es)?\s+maxim[oa]s?)\b/g, "prioridad alta")
+    .replace(/\bmas\s+alta(?:s)?\s+prioridad(?:es)?\b/g, "prioridad alta")
+    .replace(/\bprioridad(?:es)?\s+mas\s+alta(?:s)?\b/g, "prioridad alta")
+    .replace(/\bmayor(?:es)?\s+prioridad(?:es)?\b/g, "prioridad alta")
+    .replace(/\bprioridad(?:es)?\s+mayor(?:es)?\b/g, "prioridad alta");
+  const terms = [...new Set(searchableQuery.split(/[^a-z0-9]+/).filter(term => term.length > 2 && !ignoredWords.has(term)))];
+  if (!category && !terms.length) {
+    return resumenDatosAsistente(datosConsultablesAsistente());
+  }
+  const matches = candidates.map(item => ({
+    item,
+    score: terms.filter(term => item.textoBusqueda.includes(term)
+      || (term.endsWith("s") && item.textoBusqueda.includes(term.slice(0, -1)))
+      || item.textoBusqueda.split(/[^a-z0-9]+/).some(word => term.length >= 4 && word.startsWith(term))).length
+  })).filter(result => !terms.length || result.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(result => result.item);
+  const countQuestion = /\b(cuant[oa]s?|total|cantidad)\b/.test(normalized);
+  if (!matches.length) {
+    return {
+      texto: countQuestion
+        ? "Encontré 0 resultados en esa categoría."
+        : "No encontré coincidencias en los datos cargados que tu cuenta puede ver. Prueba con un nombre, una categoría o una palabra más corta."
+    };
+  }
+
+  const shown = matches.slice(0, 8);
+  const lines = shown.map((item, index) => {
+    const detail = detalleAsistenteParaRespuesta(item, terms);
+    const title = item.numero ? `Tarea ${item.numero}: ${item.titulo}` : item.titulo;
+    return `${index + 1}. ${title}${detail ? ` — ${detail}` : ""}`;
+  });
+  const summary = countQuestion
+    ? `Encontré ${matches.length} ${matches.length === 1 ? "resultado" : "resultados"}.`
+    : matches.length === 1
+      ? "Encontré este registro disponible:"
+      : `Encontré ${matches.length} registros disponibles${matches.length > shown.length ? `; aquí van los primeros ${shown.length}` : ""}:`;
+  return {
+    texto: `${summary}\n${lines.join("\n")}`,
+    destino: destinoCategoriaAsistente(category)
+  };
+}
+
+function procesarConsultaAsistente(query) {
+  const normalized = normalizarTextoBusqueda(query);
+  if (/^(hola|buenas|buenos dias|ayuda|ayudame)$/.test(normalized)) {
+    return { texto: "Puedo buscar en los datos cargados que tu cuenta puede ver y llevarte a sus secciones. Prueba: «¿qué tareas tengo?», «¿qué prioridades de ayuda hay?» o «¿qué datos hay disponibles?»." };
+  }
+
+  const wantsNavigation = /\b(llevame|lleva|abrir|abre|ir|ve|navega|donde|encuentro|seccion|apartado|llego)\b/.test(normalized);
+  const destination = wantsNavigation ? destinoAsistente(normalized) : null;
+  if (destination?.restringido) {
+    return { texto: "Esa sección solo está disponible para el administrador." };
+  }
+  if (destination) {
+    return { texto: `Te llevo a ${destination.label}.`, navegar: destination };
+  }
+  return buscarDatosAsistente(query);
+}
+
+function enviarConsultaAsistente(query) {
+  const text = String(query || "").trim();
+  if (!text) return;
+  agregarMensajeAsistente(text, "user");
+  const response = procesarConsultaAsistente(text);
+  const action = response.destino ? {
+    label: response.destino.label,
+    run: () => navegarDesdeAsistente(response.destino)
+  } : null;
+  agregarMensajeAsistente(response.texto, "assistant", action);
+  if (response.navegar) navegarDesdeAsistente(response.navegar);
 }
 
 const selModo = $("#reinicio-modo");
@@ -3034,7 +5489,7 @@ document.addEventListener("DOMContentLoaded", () => {
     console.error("Error inicializando la autenticación:", error);
     mostrarErrorAuth(error.message || "No se pudo conectar con Supabase Auth.");
   });
-  cambiarPestanaSidebar("assignments");
+  mostrarMenuSidebar();
   cambiarFiltroResponsable(filtroResponsable);
   tickReloj();
 });
